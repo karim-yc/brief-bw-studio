@@ -1,0 +1,50 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { -webkit-tap-highlight-color: transparent; -webkit-font-smoothing: antialiased; }
+  body { @apply bg-canvas text-ink font-sans; font-feature-settings: 'cv11', 'ss01'; }
+  :focus-visible { outline: 2px solid #0A84FF; outline-offset: 2px; border-radius: 10px; }
+  ::selection { background: #E2F129; color: #1A1C00; }
+}
+
+@layer components {
+  /* Surface « verre » : réservée à la chrome flottante (barre du haut, panneau de détail) */
+  .glass {
+    background: rgba(255, 255, 255, 0.72);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
+  }
+  /* Bord du verre : un filet clair en haut = la lumière qui accroche la matière */
+  .glass-edge { box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.9), 0 0.5px 0 rgba(0, 0, 0, 0.08); }
+
+  /* Fondu de bord de défilement (au lieu d'une bordure dure sous l'en-tête) */
+  .scroll-edge::after {
+    content: ''; position: absolute; left: 0; right: 0; bottom: -16px; height: 16px; pointer-events: none;
+    background: linear-gradient(to bottom, rgba(245, 245, 247, 0.9), rgba(245, 245, 247, 0));
+  }
+
+  .skeleton {
+    background: linear-gradient(90deg, #E8E8ED 0%, #F0F0F3 50%, #E8E8ED 100%);
+    background-size: 200% 100%;
+    animation: skeleton 1.2s ease-in-out infinite;
+  }
+}
+
+@keyframes skeleton { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+/* Lueur du module IA : un dégradé conique qui tourne lentement derrière la carte */
+@keyframes ai-spin { to { transform: rotate(360deg); } }
+.ai-glow { animation: ai-spin 6s linear infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-glow { animation: none; }
+  .skeleton { animation: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-contrast: more) {
+  .text-ink-2, .text-ink-3 { color: #3A3A3C !important; }
+}
