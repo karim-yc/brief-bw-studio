@@ -481,6 +481,8 @@ tr.has-unread .bt-title{font-weight:700}
 /* ── Status modal ─────────────────────────────────────────────── */
 .status-modal{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:300;display:none;align-items:center;justify-content:center;padding:16px}
 .status-modal.open{display:flex}
+.status-modal.anchored{background:rgba(0,0,0,.08)}
+.status-modal.anchored .status-modal-box{position:fixed;margin:0;box-shadow:0 12px 40px rgba(0,0,0,.2)}
 .status-modal-box{background:#fff;border-radius:var(--r);width:100%;max-width:340px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.18)}
 .status-modal-head{background:#000000;padding:16px 18px;display:flex;align-items:center;justify-content:space-between}
 .status-modal-head h3{font-size:var(--text-base);font-weight:700;color:#fff}
@@ -2378,7 +2380,30 @@ function openStatusModal(briefId, e) {
   G('status-modal-title').textContent = briefId;
   const cur = getStatut(briefId);
   document.querySelectorAll('.status-opt').forEach(o => o.classList.toggle('selected', o.dataset.status===cur));
-  G('status-modal').classList.add('open');
+  const modal = G('status-modal');
+  modal.classList.remove('anchored');
+  modal.classList.add('open');
+  _anchorStatusPopover(modal, e);
+}
+/* Popover ancré à son bouton (apple-design §7) : sur écran large, la boîte
+   s'ouvre juste sous (ou au-dessus de) le bouton « Statut » et grandit depuis
+   lui ; elle y retourne à la fermeture. Sur mobile ou sans bouton : centrée. */
+function _anchorStatusPopover(modal, e) {
+  const box = modal.querySelector('.status-modal-box');
+  box.style.left = box.style.top = box.style.transformOrigin = '';
+  const trigger = e && e.target && e.target.closest ? e.target.closest('button, [onclick]') : null;
+  if (!trigger || innerWidth < 600) return;
+  const r = trigger.getBoundingClientRect();
+  const w = box.offsetWidth, h = box.offsetHeight, gap = 6, m = 8;
+  const left = Math.min(Math.max(m, r.left + r.width / 2 - w / 2), innerWidth - w - m);
+  const below = r.bottom + gap + h <= innerHeight - m || r.top - gap - h < m;
+  const top = below ? Math.min(r.bottom + gap, innerHeight - h - m) : r.top - gap - h;
+  modal.classList.add('anchored');
+  box.style.left = left + 'px';
+  box.style.top = top + 'px';
+  box.style.transformOrigin = `${r.left + r.width / 2 - left}px ${below ? 0 : h}px`;
+  // Si la page défile, le bouton bouge : on referme plutôt que de laisser flotter la boîte.
+  addEventListener('scroll', closeStatusModal, { once: true, capture: true, passive: true });
 }
 function closeStatusModal() { G('status-modal').classList.remove('open'); _statusTarget=null; }
 function selectStatus(opt) {
