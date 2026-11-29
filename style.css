@@ -826,7 +826,7 @@ select:focus { border-bottom-color:var(--black); }
   0% { background: var(--danger-bg); }
   100% { background: transparent; }
 }
-.field.highlight { animation: highlightPulse 1var(--t-slow) var(--ease); border-radius: 8px; }
+.field.highlight { animation: highlightPulse 1.4s var(--ease); border-radius: 8px; }
 
 /* ════════════════════════════════════════════════════════════
    CONDITIONAL BLOCKS (apparition douce)

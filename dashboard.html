@@ -487,7 +487,8 @@ tr.has-unread .bt-title{font-weight:700}
 .status-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
 
 /* ── Loading skeleton ─────────────────────────────────────────── */
-.skeleton{background:linear-gradient(90deg,#f0f0f4 25%,#e4e4ea 50%,#f0f0f4 75%);background-size:200% 100%;animation:shimmer 1var(--t-slow) infinite;border-radius:4px}
+.skeleton{background:linear-gradient(90deg,#f0f0f4 25%,#e4e4ea 50%,#f0f0f4 75%);background-size:200% 100%;animation:shimmer 1.4s infinite;border-radius:4px}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 @keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
 
 /* ── Mobile ───────────────────────────────────────────────────── */
@@ -989,7 +990,7 @@ body { overflow-x: hidden; max-width: 100vw; }
 .monday-empty{padding:24px 18px;text-align:center;color:var(--text-tertiary);font-size:var(--text-sm)}
 .monday-empty i{font-size:24px;display:block;margin-bottom:6px;opacity:.35}
 .monday-loading{padding:20px 18px;display:flex;align-items:center;gap:10px;color:var(--text-tertiary);font-size:var(--text-sm)}
-.monday-loading .sk{height:10px;border-radius:4px;background:#f0f0f4;animation:sk-pulse 1var(--t-base) infinite}
+.monday-loading .sk{height:10px;border-radius:4px;background:#f0f0f4;animation:sk-pulse 1.2s infinite}
 .monday-delay-note{padding:8px 18px;background:#fef9c3;border-top:1px solid #fde68a;font-size:10.5px;color:#92400e;display:flex;align-items:center;gap:6px}
 @keyframes sk-pulse{0%,100%{opacity:.6}50%{opacity:.25}}
 
@@ -4624,7 +4625,7 @@ async function fetchGmailThreads() {
   const tsEl = G('gmail-updated');
   if (!body) return;
 
-  body.innerHTML = '<div style="padding:16px 18px;display:flex;gap:10px;color:var(--text-tertiary);font-size:var(--text-sm)"><div class="sk" style="height:10px;width:200px;border-radius:4px;background:#f0f0f4;animation:sk-pulse 1var(--t-base) infinite"></div></div>';
+  body.innerHTML = '<div style="padding:16px 18px;display:flex;gap:10px;color:var(--text-tertiary);font-size:var(--text-sm)"><div class="sk" style="height:10px;width:200px;border-radius:4px;background:#f0f0f4;animation:sk-pulse 1.2s infinite"></div></div>';
 
   // Essaie Apps Script uniquement — aucun fallback vers le fichier statique public
   let _gmailResponse = null;
