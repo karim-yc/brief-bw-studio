@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
-<link rel="stylesheet" href="style.css?v=19">
+<link rel="stylesheet" href="style.css?v=20">
 <style>
 /* ── Période selector ───────────────────────────────────── */
 .period-bar{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap}
@@ -23,7 +23,7 @@
 .stat-kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px 18px;box-shadow:var(--shadow-card);position:relative;overflow:hidden}
 .stat-kpi-val{font-family:-apple-system, BlinkMacSystemFont, Inter, system-ui, sans-serif;font-size:1.875rem;color:var(--text);line-height:1}
 .stat-kpi-lbl{font-size:0.71875rem;color:var(--text-secondary);margin-top:5px}
-.stat-kpi-sub{font-size:0.65625rem;color:var(--text-tertiary);margin-top:3px}
+.stat-kpi-sub{font-size:0.6875rem;color:var(--text-tertiary);margin-top:3px}
 .stat-kpi-val.red{color:#dc2626}
 .stat-kpi-val.green{color:#16a34a}
 .stat-kpi-val.indigo{color:var(--black)}
@@ -53,7 +53,7 @@
 .month-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
 .month-bar-wrap{flex:1;display:flex;align-items:flex-end;width:100%}
 .month-bar{width:100%;border-radius:4px 4px 0 0;min-height:2px;background:var(--black);transition:height .5s cubic-bezier(.4,0,.2,1)}
-.month-label{font-size:0.5625rem;color:var(--text-tertiary);font-weight:500;text-align:center}
+.month-label{font-size:0.6875rem;color:var(--text-tertiary);font-weight:500;text-align:center}
 .month-val{font-size:var(--text-2xs);font-weight:700;color:var(--text-secondary)}
 
 /* ── Gauge ──────────────────────────────────────────────── */
@@ -228,10 +228,10 @@
 </div><!-- /.app-shell -->
 
 <nav class="mobile-bottom-nav" aria-label="Navigation mobile">
-  <a href="index.html" class="mob-nav-item"><i class="ti ti-plus-circle"></i><span>Nouveau</span></a>
-  <a href="dashboard.html" class="mob-nav-item"><i class="ti ti-layout-dashboard"></i><span>Dashboard</span></a>
-  <a href="calendrier.html" class="mob-nav-item"><i class="ti ti-calendar-month"></i><span>Agenda</span></a>
-  <a href="statistiques.html" class="mob-nav-item active"><i class="ti ti-chart-bar"></i><span>Stats</span></a>
+  <a href="index.html" class="mob-nav-item"><i class="ti ti-plus-circle"></i><span>Nouvelle demande</span></a>
+  <a href="dashboard.html" class="mob-nav-item"><i class="ti ti-layout-dashboard"></i><span>Tableau de bord</span></a>
+  <a href="calendrier.html" class="mob-nav-item"><i class="ti ti-calendar-month"></i><span>Calendrier</span></a>
+  <a href="statistiques.html" class="mob-nav-item active"><i class="ti ti-chart-bar"></i><span>Statistiques</span></a>
 </nav>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.6/dist/umd/supabase.js"></script>
