@@ -53,8 +53,8 @@
     .logo-text { font-size: 0.9375rem; font-weight: 700; color: #f0f0f0; }
     .logo-sub  { font-size: 0.6875rem; color: #444; }
     h1 { font-size: 1.25rem; font-weight: 700; color: #f0f0f0; margin-bottom: 6px; }
-    .subtitle { font-size: 0.8125rem; color: #555; margin-bottom: 28px; line-height: 1.5; }
-    label { display: block; font-size: 0.75rem; font-weight: 500; color: #888; margin-bottom: 6px; }
+    .subtitle { font-size: 0.875rem; color: #A1A1A6; margin-bottom: 28px; line-height: 1.5; }
+    label { display: block; font-size: 0.8125rem; font-weight: 500; color: #C7C7CC; margin-bottom: 6px; }
     input[type="password"], input[type="email"] {
       width: 100%;
       background: #1a1a1a;
@@ -185,6 +185,9 @@ html { -webkit-tap-highlight-color: transparent; }
   :root { --text-tertiary: rgba(0,0,0,.72); --border: #8A8580; }
   .tabs, .mobile-submit { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; border-color: #000; }
 }
+  .btn-text { display: block; width: 100%; margin-top: 12px; min-height: 44px; background: none; border: none; color: rgba(255,255,255,.72); font: inherit; font-size: 0.875rem; cursor: pointer; border-radius: 12px; }
+  .btn-text:hover { color: #fff; }
+  .btn-text:focus-visible { outline: 2px solid #E2F129; outline-offset: 2px; }
   </style>
 </head>
 <body ontouchstart="">
@@ -200,6 +203,44 @@ html { -webkit-tap-highlight-color: transparent; }
   <!-- État : chargement -->
   <div id="state-loading">
     <div style="text-align:center;color:#444;font-size:0.8125rem;padding:20px 0">Vérification du lien…</div>
+  </div>
+
+  <!-- État : connexion (email + mot de passe) -->
+  <form id="state-login" style="display:none" onsubmit="event.preventDefault(); submitLogin()" novalidate>
+    <h1>Connexion</h1>
+    <p class="subtitle">Accédez au Studio avec votre email professionnel.</p>
+    <div class="field">
+      <label for="login-email">Email</label>
+      <input type="email" id="login-email" autocomplete="username" inputmode="email" placeholder="prenom.nom@bnwburger.com" required>
+    </div>
+    <div class="field">
+      <label for="login-pwd">Mot de passe</label>
+      <input type="password" id="login-pwd" autocomplete="current-password" placeholder="Votre mot de passe" required>
+    </div>
+    <div class="error" id="login-error" role="alert"></div>
+    <button type="submit" class="btn-primary" id="login-btn">Se connecter</button>
+    <button type="button" class="btn-text" onclick="showForgot()">Mot de passe oublié ?</button>
+  </form>
+
+  <!-- État : mot de passe oublié -->
+  <form id="state-forgot" style="display:none" onsubmit="event.preventDefault(); submitForgot()" novalidate>
+    <h1>Mot de passe oublié</h1>
+    <p class="subtitle">Indiquez votre email : vous recevrez un lien pour choisir un nouveau mot de passe.</p>
+    <div class="field">
+      <label for="forgot-email">Email</label>
+      <input type="email" id="forgot-email" autocomplete="username" inputmode="email" placeholder="prenom.nom@bnwburger.com" required>
+    </div>
+    <div class="error" id="forgot-error" role="alert"></div>
+    <button type="submit" class="btn-primary" id="forgot-btn">Envoyer le lien</button>
+    <button type="button" class="btn-text" onclick="show('state-login')">← Retour à la connexion</button>
+  </form>
+
+  <!-- État : lien de réinitialisation envoyé -->
+  <div id="state-sent" style="display:none" class="success-state">
+    <div class="success-icon"><i class="ti ti-mail"></i></div>
+    <h2>Vérifiez votre boîte mail</h2>
+    <p>Si un compte existe pour cette adresse, un lien de réinitialisation vient d’être envoyé. Il expire après 24 h.</p>
+    <button type="button" class="btn-text" onclick="show('state-login')">← Retour à la connexion</button>
   </div>
 
   <!-- État : définir le mot de passe -->
@@ -236,7 +277,7 @@ html { -webkit-tap-highlight-color: transparent; }
       Ce lien n'est utilisable qu'une seule fois et expire après 24 h.<br>
       Demandez à votre administrateur de vous renvoyer une invitation.
     </p>
-    <a href="index.html" style="font-size:0.8125rem;color:#555;text-decoration:none">← Retour à l'accueil</a>
+    <button type="button" class="btn-text" onclick="show('state-login')">Se connecter avec un mot de passe</button>
   </div>
 </div>
 
@@ -248,9 +289,13 @@ const SUPABASE_ANON_KEY = 'sb_publishable_PhHq5kbGxyntZ8JlSumImA_pqzR8tKL';
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 function show(id) {
-  ['state-loading','state-setpwd','state-success','state-error'].forEach(s => {
-    document.getElementById(s).style.display = s === id ? 'block' : 'none';
+  ['state-loading','state-login','state-forgot','state-sent','state-setpwd','state-success','state-error'].forEach(s => {
+    const el = document.getElementById(s);
+    if (el) el.style.display = s === id ? 'block' : 'none';
   });
+  // Place le curseur dans le premier champ de l'état affiché
+  const first = document.querySelector('#' + id + ' input');
+  if (first) setTimeout(() => first.focus(), 30);
 }
 
 // Parse hash fragment (#access_token=...&refresh_token=...&type=recovery)
@@ -268,8 +313,12 @@ async function init() {
   const params = parseHash();
 
   if (!params.access_token) {
-    // Pas de token — pas d'accès direct
-    show('state-error');
+    // Pas de token : connexion classique, ou redirection directe si déjà connecté
+    try {
+      const { data: { session } } = await sb.auth.getSession();
+      if (session) { await redirectByRole(); return; }
+    } catch (_) {}
+    show('state-login');
     return;
   }
 
@@ -297,6 +346,57 @@ async function init() {
   }
 
   show('state-setpwd');
+}
+
+/* Redirection selon le rôle : studio → tableau de bord, demandeur → formulaire */
+async function redirectByRole() {
+  try {
+    const { data: { user } } = await sb.auth.getUser();
+    if (user) {
+      const { data: profile } = await sb.from('bw_profiles').select('role').eq('id', user.id).single();
+      if (profile?.role === 'studio') { window.location.replace('dashboard.html'); return; }
+    }
+  } catch (_) {}
+  window.location.replace('index.html');
+}
+
+async function submitLogin() {
+  const email = document.getElementById('login-email').value.trim();
+  const pwd   = document.getElementById('login-pwd').value;
+  const errEl = document.getElementById('login-error');
+  const btn   = document.getElementById('login-btn');
+  errEl.textContent = '';
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { errEl.textContent = 'Indiquez une adresse email valide.'; return; }
+  if (!pwd) { errEl.textContent = 'Indiquez votre mot de passe.'; return; }
+  btn.disabled = true; btn.textContent = 'Connexion…';
+  const { error } = await sb.auth.signInWithPassword({ email, password: pwd });
+  if (error) {
+    // Message volontairement générique : on ne révèle pas si l'adresse existe
+    errEl.textContent = 'Email ou mot de passe incorrect.';
+    btn.disabled = false; btn.textContent = 'Se connecter';
+    return;
+  }
+  await redirectByRole();
+}
+
+function showForgot() {
+  const email = document.getElementById('login-email').value.trim();
+  if (email) document.getElementById('forgot-email').value = email;
+  show('state-forgot');
+}
+
+async function submitForgot() {
+  const email = document.getElementById('forgot-email').value.trim();
+  const errEl = document.getElementById('forgot-error');
+  const btn   = document.getElementById('forgot-btn');
+  errEl.textContent = '';
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { errEl.textContent = 'Indiquez une adresse email valide.'; return; }
+  btn.disabled = true; btn.textContent = 'Envoi…';
+  // Le lien ramène sur cette page avec type=recovery → choix du nouveau mot de passe
+  await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+  btn.disabled = false; btn.textContent = 'Envoyer le lien';
+  // Même message que l'adresse existe ou non (pas d'énumération des comptes)
+  show('state-sent');
 }
 
 function checkStrength(pwd) {

@@ -934,6 +934,7 @@ body { overflow-x: hidden; max-width: 100vw; }
 .kpi-apple .kpi-lbl{order:0;font-size:var(--text-md);font-weight:500;text-transform:none;letter-spacing:0;color:#6E6E73;display:flex;align-items:center;gap:4px}
 .kpi-apple .kpi-val{order:1;font-size:3.25rem;font-weight:600;letter-spacing:-0.035em;line-height:1;color:var(--text);margin:12px 0 0;font-variant-numeric:tabular-nums}
 .kpi-apple .kpi-foot{order:2;margin-top:auto;padding-top:14px;display:inline-flex;align-items:center;gap:8px;font-size:var(--text-base);font-weight:500;color:var(--text)}
+.kpi-apple .kpi-foot{flex-wrap:wrap;row-gap:2px}
 .kpi-apple .kpi-foot.kpi-ok{color:#6E6E73;font-weight:400}
 .kpi-apple .kpi-foot.kpi-ok::first-letter{color:#30D158}
 .kpi-apple .kpi-dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex-shrink:0}
@@ -3236,7 +3237,7 @@ function renderKPIs(data) {
        couleur réservée à un petit indicateur, message calme quand tout va bien. */
     const n = typeof k.val === 'number' ? k.val : null;
     let foot = '';
-    if (k.lbl === 'Total briefs') foot = /\d/.test(k.d || '') && !/= 0/.test(k.d) ? `<span class="kpi-foot">${k.d} depuis votre dernière visite</span>` : `<span class="kpi-foot kpi-ok" style="color:#6E6E73">Toutes marques confondues</span>`;
+    if (k.lbl === 'Total briefs') foot = /\d/.test(k.d || '') && !/= 0/.test(k.d) ? `<span class="kpi-foot">${k.d}<span>depuis la dernière visite</span></span>` : `<span class="kpi-foot kpi-ok" style="color:#6E6E73">Toutes marques confondues</span>`;
     else if (k.lbl === 'Urgents') foot = n > 0 ? `<span class="kpi-foot"><i class="kpi-dot" style="background:#FF9F0A"></i>${n} à arbitrer</span>` : `<span class="kpi-foot kpi-ok">✓ Aucun urgent</span>`;
     else if (k.lbl === 'En retard') foot = n > 0 ? `<span class="kpi-foot"><i class="kpi-dot" style="background:#FF453A"></i>${n} à traiter</span>` : `<span class="kpi-foot kpi-ok">✓ Tout est à l’heure</span>`;
     else if (k.lbl === 'Dans les délais') {
@@ -5749,5 +5750,7 @@ async function submitSetPassword() {
 <!-- Undo toast -->
 <div id="bw-undo-toast" role="status" aria-live="polite" aria-atomic="true"><span id="bw-undo-msg"></span><button onclick="bwUndoAction()">Annuler</button></div>
 
+<script src="spotlight.js?v=1"></script>
+<script src="swipe.js?v=1"></script>
 </body>
 </html>
