@@ -1012,6 +1012,19 @@ body { overflow-x: hidden; max-width: 100vw; }
 @supports (transition-timing-function: linear(0, 1)) {
   :root { --spring: linear(0, 0.0547, 0.1726, 0.309, 0.4408, 0.5577, 0.656, 0.7361, 0.7997, 0.8493, 0.8874, 0.9164, 0.9383, 0.9547, 0.9668, 0.9758, 0.9824, 0.9872, 0.9908, 0.9934, 0.9952, 0.9966, 0.9975, 0.9982, 1); --spring-flick: linear(0, 0.0458, 0.1531, 0.2875, 0.4267, 0.5569, 0.671, 0.7658, 0.8414, 0.8993, 0.9419, 0.9718, 0.9919, 1.0043, 1.0113, 1.0145, 1.0151, 1.0142, 1.0125, 1.0105, 1.0084, 1.0064, 1.0047, 1.0033, 1.0022, 1.0014, 1.0008, 1.0004, 1.0001, 0.9999, 1); }
 }
+
+/* ── Fondu de bord de défilement (apple-design §12) ───────────────
+   En-tête collant en verre translucide : pas de bordure dure.
+   Le fondu n'apparaît que quand du contenu passe dessous (.is-scrolled,
+   posé par scroll-edge.js). */
+.hdr { background: rgba(255,255,255,.78) !important; -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+  border-bottom-color: transparent !important; transition: border-color .2s ease, box-shadow .2s ease; }
+.hdr::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 18px; pointer-events: none;
+  background: linear-gradient(to bottom, rgba(0,0,0,.06), rgba(0,0,0,0)); opacity: 0; transition: opacity .2s ease; }
+.hdr.is-scrolled { border-bottom-color: rgba(0,0,0,.06) !important; }
+.hdr.is-scrolled::after { opacity: 1; }
+@media (prefers-reduced-transparency: reduce) { .hdr { background: #fff !important; } }
+@media (prefers-contrast: more) { .hdr { background: #fff !important; border-bottom-color: #000 !important; } .hdr::after { display: none; } }
 /* ── Filter chip groups (nouvelle UI filtres) ─────────────── */
 .fchips-group{display:flex;gap:3px;align-items:center;flex-wrap:nowrap}
 .filters-grp-label{font-size:0.6875rem;font-weight:700;text-transform:uppercase;letter-spacing:var(--track-caps);color:var(--text-tertiary);white-space:nowrap;margin-right:3px;flex-shrink:0}
@@ -5784,6 +5797,7 @@ async function submitSetPassword() {
 <div id="bw-undo-toast" role="status" aria-live="polite" aria-atomic="true"><span id="bw-undo-msg"></span><button onclick="bwUndoAction()">Annuler</button></div>
 
 <script src="spotlight.js?v=1"></script>
+<script src="scroll-edge.js?v=1"></script>
 <script src="swipe.js?v=2"></script>
 </body>
 </html>
