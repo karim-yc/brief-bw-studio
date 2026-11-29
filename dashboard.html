@@ -232,6 +232,9 @@ body{font-family:'Inter',sans-serif;background:transparent;color:var(--text);min
 .kanban-card{background:#fff;border-radius:10px;border:1px solid var(--border);padding:10px 12px;cursor:grab;transition:box-shadow var(--t-fast),transform var(--t-fast),opacity var(--t-fast);box-shadow:0 1px 4px rgba(0,0,0,.05)}
 .kanban-card:hover{box-shadow:0 4px 16px rgba(0,0,0,.1);transform:translateY(-1px)}
 .kanban-card.dragging{opacity:.3;cursor:grabbing;box-shadow:none;transform:none}
+.kanban-card{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.kanban-ghost{position:fixed!important;left:0;top:0;margin:0;z-index:9000;pointer-events:none;opacity:1!important;cursor:grabbing;box-shadow:0 14px 36px rgba(0,0,0,.18);transition:none;will-change:transform}
+.kanban-ghost.settling{transition:transform var(--t-anim) cubic-bezier(.2,.8,.2,1),box-shadow var(--t-anim);box-shadow:0 1px 4px rgba(0,0,0,.05)}
 .kanban-col-body{transition:background var(--t-fast),box-shadow var(--t-fast)}
 .kanban-col-body.drag-over{background:rgba(223,255,0,.12);box-shadow:inset 0 0 0 2px rgba(223,255,0,.6);border-radius:0 0 12px 12px}
 .kanban-empty{padding:16px 12px;font-size:var(--text-xs);color:var(--text-tertiary);text-align:center;border-radius:8px}
@@ -3479,10 +3482,7 @@ function renderKanban(data) {
       ? briefs.map(b => {
           const cat = categorizeBrief(b);
           return `<div class="kanban-card${isUnread(b)?' has-unread':''}"
-            draggable="true"
             data-brief-id="${b.briefId}"
-            ondragstart="kDragStart(event,'${b.briefId}')"
-            ondragend="kDragEnd(event)"
             onclick="openDrawer('${b.briefId}',${allBriefs.indexOf(b)})">
             <div class="kanban-card-title">${b.contexte || b.typeDemande || 'Brief'}</div>
             <div class="kanban-card-meta">
@@ -3555,8 +3555,13 @@ function kDrop(e, colId) {
   e.preventDefault();
   const briefId = e.dataTransfer.getData('text/plain') || _kDragId;
   e.currentTarget.classList.remove('drag-over');
-  if (!briefId || !colId) return;
-  if (getStatut(briefId) === colId) return; // no-op
+  kMoveBrief(briefId, colId);
+}
+
+/* Change le statut d'un brief déplacé dans le kanban (souris ou doigt). */
+function kMoveBrief(briefId, colId) {
+  if (!briefId || !colId) return false;
+  if (getStatut(briefId) === colId) return false; // no-op
   setStatut(briefId, colId);
   logStatusChange(briefId, colId);
   applyFilters();
@@ -3570,7 +3575,117 @@ function kDrop(e, colId) {
         }
       });
   }
+  return true;
 }
+
+/* ── Kanban : glisser au doigt et à la souris (apple-design §2, §5, §6, §9) ──
+   - La carte reste collée au pointeur, à l'endroit où on l'a saisie.
+   - Au doigt : appui long (220 ms) pour saisir, sinon la page défile normalement.
+   - À la souris : la saisie commence après 6 px de mouvement (un clic reste un clic).
+   - Au lâcher, l'élan est projeté pour choisir la colonne, puis la carte
+     glisse jusqu'à sa nouvelle place (ou revient si rien ne change). */
+const _kd = { st: null, swallowClick: false };
+
+function _kdReset() {
+  const s = _kd.st; if (!s) return;
+  clearTimeout(s.timer);
+  if (s.col) s.col.classList.remove('drag-over');
+  _kd.st = null;
+}
+
+function _kdColAt(x, y) {
+  const el = document.elementFromPoint(x, y);
+  return el ? el.closest('.kanban-col-body') : null;
+}
+
+function _kdPickUp() {
+  const s = _kd.st; if (!s || s.active) return;
+  s.active = true;
+  const r = s.card.getBoundingClientRect();
+  const g = s.card.cloneNode(true);
+  g.classList.add('kanban-ghost');
+  g.removeAttribute('onclick');
+  g.style.width = r.width + 'px';
+  document.body.appendChild(g);
+  s.ghost = g;
+  _kdPlace(s.x, s.y);
+  s.card.classList.add('dragging');
+  try { s.card.setPointerCapture(s.pid); } catch (_) {}
+  if (s.touch && navigator.vibrate) navigator.vibrate(8);
+}
+
+function _kdPlace(x, y) {
+  const s = _kd.st;
+  s.ghost.style.transform = `translate3d(${x - s.offX}px, ${y - s.offY}px, 0) scale(1.03)`;
+}
+
+document.addEventListener('pointerdown', e => {
+  const card = e.target.closest && e.target.closest('#briefs-kanban .kanban-card');
+  if (!card || e.button > 0 || _kd.st) return;
+  const r = card.getBoundingClientRect();
+  _kd.st = {
+    card, id: card.dataset.briefId, pid: e.pointerId, touch: e.pointerType !== 'mouse',
+    x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY,
+    offX: e.clientX - r.left, offY: e.clientY - r.top,
+    hist: [{ x: e.clientX, t: e.timeStamp }], active: false, ghost: null, col: null,
+  };
+  if (_kd.st.touch) _kd.st.timer = setTimeout(_kdPickUp, 220);
+});
+
+document.addEventListener('pointermove', e => {
+  const s = _kd.st; if (!s || e.pointerId !== s.pid) return;
+  s.x = e.clientX; s.y = e.clientY;
+  if (!s.active) {
+    const d = Math.hypot(s.x - s.x0, s.y - s.y0);
+    if (s.touch) { if (d > 10) _kdReset(); }   // le doigt a bougé avant l'appui long : c'est un défilement
+    else if (d > 6) _kdPickUp();
+    return;
+  }
+  e.preventDefault();
+  _kdPlace(s.x, s.y);
+  s.hist.push({ x: s.x, t: e.timeStamp }); if (s.hist.length > 5) s.hist.shift();
+  const col = _kdColAt(s.x, s.y);
+  if (col !== s.col) { if (s.col) s.col.classList.remove('drag-over'); if (col) col.classList.add('drag-over'); s.col = col; }
+  // Défilement horizontal du tableau quand on approche d'un bord
+  const board = document.querySelector('#briefs-kanban .kanban-board');
+  if (board) { if (s.x < 48) board.scrollLeft -= 14; else if (s.x > innerWidth - 48) board.scrollLeft += 14; }
+}, { passive: false });
+
+// Une fois la carte saisie au doigt, la page ne doit plus défiler.
+document.addEventListener('touchmove', e => { if (_kd.st && _kd.st.active) e.preventDefault(); }, { passive: false });
+
+function _kdFinish(commit) {
+  const s = _kd.st; if (!s) return;
+  if (!s.active) { _kdReset(); return; }
+  _kd.swallowClick = true; setTimeout(() => { _kd.swallowClick = false; }, 0);
+  let target = null;
+  if (commit) {
+    // Projection de l'élan (decelerationRate 0.99) pour choisir la colonne visée
+    const a = s.hist[0], b = s.hist[s.hist.length - 1];
+    const vx = b.t > a.t ? (b.x - a.x) / (b.t - a.t) * 1000 : 0;
+    const px = Math.min(innerWidth - 2, Math.max(2, s.x + (vx / 1000) * 0.99 / (1 - 0.99)));
+    target = _kdColAt(px, s.y) || s.col;
+  }
+  const g = s.ghost, id = s.id, card = s.card;
+  _kdReset();
+  const moved = target ? kMoveBrief(id, target.dataset.colId) : false;
+  // Après un déplacement le tableau est redessiné : on vise la nouvelle carte.
+  const dest = (moved && document.querySelector(`#briefs-kanban .kanban-card[data-brief-id="${id}"]`)) || card;
+  dest.classList.add('dragging');
+  const r = dest.getBoundingClientRect();
+  g.classList.add('settling');
+  requestAnimationFrame(() => { g.style.transform = `translate3d(${r.left}px, ${r.top}px, 0) scale(1)`; });
+  const done = () => { g.remove(); dest.classList.remove('dragging'); card.classList.remove('dragging'); };
+  g.addEventListener('transitionend', done, { once: true });
+  setTimeout(done, 450); // filet de sécurité
+}
+
+document.addEventListener('pointerup', e => { if (_kd.st && e.pointerId === _kd.st.pid) _kdFinish(true); });
+document.addEventListener('pointercancel', e => { if (_kd.st && e.pointerId === _kd.st.pid) _kdFinish(false); });
+// Après un glisser, le relâchement ne doit pas ouvrir la fiche du brief.
+document.addEventListener('click', e => { if (_kd.swallowClick) { e.stopPropagation(); e.preventDefault(); } }, true);
+// Empêche le menu « copier / partager » d'iOS pendant l'appui long.
+document.addEventListener('contextmenu', e => { if (_kd.st && _kd.st.touch) e.preventDefault(); });
 
 /* ── Export CSV ──────────────────────────────────────────── */
 function exportCSV() {
