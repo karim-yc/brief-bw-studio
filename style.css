@@ -584,7 +584,7 @@ select:focus { border-bottom-color:var(--black); }
   border-radius: 14px;
   background: var(--bg-soft);
   cursor: pointer;
-  transition: all var(--t-fast) var(--ease);
+  transition: var(--t-fast) var(--ease); transition-property: background-color, border-color, color, transform, scale;
   text-align: center;
 }
 .select-card svg { width: 22px; height: 22px; color: var(--text-secondary); transition: color var(--t-fast); }
@@ -607,7 +607,7 @@ select:focus { border-bottom-color:var(--black); }
   font-size: var(--text-base); font-weight: 500;
   color: var(--text-secondary);
   background: var(--surface);
-  transition: all var(--t-fast) var(--ease);
+  transition: var(--t-fast) var(--ease); transition-property: background-color, border-color, color, scale;
 }
 .pill:hover { border-color: var(--indigo-border); color: var(--indigo); background: var(--indigo-bg); }
 .pill.active { background: var(--acid); border-color: var(--acid); color: #000; }
@@ -628,7 +628,7 @@ select:focus { border-bottom-color:var(--black); }
   color: var(--text);
   background: var(--surface);
   cursor: pointer;
-  transition: all var(--t-fast);
+  transition: var(--t-fast); transition-property: background-color, border-color, color, scale;
 }
 .support-card:hover { border-color: var(--indigo-border); background: var(--indigo-bg); }
 .support-card.active { background: var(--acid); border-color: var(--acid); color: #000; }
@@ -636,7 +636,7 @@ select:focus { border-bottom-color:var(--black); }
   width: 14px; height: 14px; border-radius: 4px;
   border: 1.5px solid var(--text-tertiary);
   flex-shrink: 0; display: flex; align-items: center; justify-content: center;
-  transition: all var(--t-fast);
+  transition: var(--t-fast); transition-property: background-color, border-color;
 }
 .support-card.active .chk-dot { background: rgba(0,0,0,.15); border-color: rgba(0,0,0,.3); }
 .support-card.active .chk-dot svg { width: 9px; height: 9px; color: #000; }
@@ -688,7 +688,7 @@ select:focus { border-bottom-color:var(--black); }
   border: none; background: none; color: var(--text-tertiary);
   display: flex; align-items: center; justify-content: center;
   flex-shrink: 0;
-  transition: all var(--t-fast);
+  transition: var(--t-fast); transition-property: background-color, color, scale;
 }
 .pack-del svg, .pack-add-inline svg { width: 13px; height: 13px; }
 .pack-del:hover { background: var(--danger-bg); color: var(--danger); }
@@ -717,7 +717,7 @@ select:focus { border-bottom-color:var(--black); }
 
 .sb-progress { display: flex; align-items: center; justify-content: space-between; }
 .sb-dots { display: flex; gap: 5px; }
-.sb-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--border); transition: all var(--t-med) var(--ease); }
+.sb-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--border); transition: var(--t-med) var(--ease); transition-property: background-color; }
 .sb-dot.filled { background: var(--indigo); }
 .sb-dot.partial { background: var(--warning); }
 .sb-progress-text { font-size: var(--text-sm); font-weight: 600; color: var(--text); }
@@ -796,7 +796,7 @@ select:focus { border-bottom-color:var(--black); }
   padding: 6px 8px; flex: 0 0 auto;
   background: none; border: none; border-radius: 8px;
   color: var(--text-tertiary); font-size: var(--text-xs); font-weight: 500;
-  transition: all var(--t-fast);
+  transition: var(--t-fast); transition-property: background-color, color, scale;
 }
 .sb-icon-btn:hover { background: var(--bg-soft); color: var(--text-secondary); }
 .sb-icon-btn svg { width: 13px; height: 13px; opacity: 0.7; flex-shrink: 0; }
@@ -1001,7 +1001,7 @@ select:focus { border-bottom-color:var(--black); }
   padding: 12px 22px; border-radius: var(--r-pill);
   font-size: var(--text-base); font-weight: 500;
   opacity: 0; pointer-events: none;
-  transition: all var(--t-med) var(--ease);
+  transition: var(--t-med) var(--ease); transition-property: opacity, transform, background-color;
   z-index: 500;
   box-shadow: 0 8px 30px rgba(0,0,0,0.3);
 }
@@ -1082,7 +1082,7 @@ select:focus { border-bottom-color:var(--black); }
   margin-left: auto; width: 22px; height: 22px; border-radius: 6px;
   border: none; background: none; color: var(--text-tertiary);
   display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-  opacity: 0; transition: all var(--t-fast);
+  opacity: 0; transition: var(--t-fast); transition-property: background-color, color, opacity, scale;
 }
 .hist-del-btn svg { width: 12px; height: 12px; }
 .hist-item:hover .hist-del-btn { opacity: 1; }
@@ -1092,7 +1092,7 @@ select:focus { border-bottom-color:var(--black); }
   width: 22px; height: 22px; border-radius: 6px;
   border: none; background: none; color: var(--text-tertiary);
   display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-  opacity: 0; transition: all var(--t-fast); cursor: pointer; padding: 0;
+  opacity: 0; transition: var(--t-fast); transition-property: background-color, color, opacity, scale; cursor: pointer; padding: 0;
 }
 .hist-dup-btn svg { width: 12px; height: 12px; }
 .hist-item:hover .hist-dup-btn { opacity: 1; }
@@ -1553,7 +1553,7 @@ select:focus { border-bottom-color:var(--black); }
   display: flex; align-items: center; justify-content: center;
   font-size: var(--text-sm); font-weight: 700;
   flex-shrink: 0;
-  transition: all var(--t-base);
+  transition: var(--t-base); transition-property: background-color, border-color, color, box-shadow;
 }
 .wz-step-num svg { width: 12px; height: 12px; }
 
@@ -1648,7 +1648,7 @@ select:focus { border-bottom-color:var(--black); }
   font-size: var(--text-md);
   font-weight: 500;
   cursor: pointer;
-  transition: all var(--t-fast);
+  transition: var(--t-fast); transition-property: background-color, border-color, color, opacity, scale;
 }
 .btn-wz-prev:hover:not(:disabled) { background: var(--bg); color: var(--text); border-color: var(--indigo-border); }
 .btn-wz-prev:disabled { opacity: .35; cursor: not-allowed; }
@@ -1666,7 +1666,7 @@ select:focus { border-bottom-color:var(--black); }
   font-size: var(--text-md);
   font-weight: 700;
   cursor: pointer;
-  transition: all var(--t-fast);
+  transition: var(--t-fast); transition-property: background-color, opacity, scale;
 }
 .btn-wz-next:hover { background: #c8e800; }
 .btn-wz-next:disabled { opacity: .5; cursor: not-allowed; }
@@ -1701,7 +1701,7 @@ select:focus { border-bottom-color:var(--black); }
   font-size: var(--text-lg);
   font-weight: 700;
   cursor: pointer;
-  transition: all var(--t-base);
+  transition: var(--t-base); transition-property: background-color, opacity, transform, scale;
   width: 100%;
   max-width: 400px;
 }
@@ -1930,7 +1930,7 @@ select:focus { border-bottom-color:var(--black); }
   border-radius: 12px;
   background: var(--surface);
   cursor: pointer;
-  transition: all var(--t-fast) var(--ease);
+  transition: var(--t-fast) var(--ease); transition-property: background-color, border-color, color, box-shadow, transform, scale;
   text-align: center;
   position: relative;
 }
@@ -2100,7 +2100,7 @@ select:focus { border-bottom-color:var(--black); }
   font-size: var(--text-base);
   font-weight: 500;
   cursor: pointer;
-  transition: all var(--t-fast) var(--ease);
+  transition: var(--t-fast) var(--ease); transition-property: background-color, border-color, color, opacity, scale;
   white-space: nowrap;
   position: relative;
 }
@@ -2181,7 +2181,7 @@ select:focus { border-bottom-color:var(--black); }
   font-size: var(--text-md);
   font-weight: 500;
   cursor: pointer;
-  transition: all var(--t-fast);
+  transition: var(--t-fast); transition-property: background-color, border-color, color, scale;
 }
 .btn-wz-cancel:hover { background: var(--bg); color: var(--text); border-color: #d1d5db; }
 
@@ -2198,7 +2198,7 @@ select:focus { border-bottom-color:var(--black); }
   font-size: var(--text-md);
   font-weight: 500;
   cursor: pointer;
-  transition: all var(--t-fast);
+  transition: var(--t-fast); transition-property: background-color, border-color, color, scale;
 }
 .btn-wz-draft:hover { background: var(--bg); color: var(--text); border-color: #d1d5db; }
 
