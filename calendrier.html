@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Anton&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
-<link rel="stylesheet" href="style.css?v=14">
+<link rel="stylesheet" href="style.css?v=15">
 <style>
 /* ── Calendar layout ───────────────────────────────────── */
 .cal-wrap {
@@ -345,6 +345,37 @@
   .cal-brief { font-size: 8px; padding: 1px 3px; }
   .brief-drawer { width: 100%; border-left: none; border-top: 1px solid var(--border); bottom: 0; top: auto; transform: translateY(100%); height: 85vh; border-radius: 16px 16px 0 0; }
   .brief-drawer.open { transform: translateY(0); }
+}
+/* ── Accessibilité : mouvement, transparence, contraste (apple-design §14) ──
+   « Réduire les animations » ne veut pas dire « aucun retour » : on retire
+   tout déplacement mais on garde les fondus et changements de couleur. */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  /* Seules les propriétés « calmes » restent animées, avec leur durée d'origine.
+     Transform, scale, tailles, display… deviennent instantanés. */
+  *, *::before, *::after {
+    transition-property: opacity, color, background-color, border-color, box-shadow, outline-color !important;
+  }
+  /* Les animations qui déplacent deviennent de simples fondus.
+     (Redéfinies ici : la dernière définition d'un @keyframes l'emporte.) */
+  @keyframes spin          { 0%, 100% { opacity: 1; } 50% { opacity: .4; } }
+  @keyframes shimmer       { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+  @keyframes sk-pulse      { 0%, 100% { opacity: .6; } 50% { opacity: .3; } }
+  @keyframes aiDotBounce   { 0%, 80%, 100% { opacity: .4; } 40% { opacity: 1; } }
+  @keyframes fadeSlideDown { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes aiClSlide     { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes fadeIn        { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes field-shake   { from, to { opacity: 1; } }
+}
+/* Transparence réduite : surfaces floues → surfaces pleines. */
+@media (prefers-reduced-transparency: reduce) {
+  *, *::before, *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  .tabs, .mobile-submit { background: #fff; }
+}
+/* Contraste élevé : textes secondaires et bordures plus marqués. */
+@media (prefers-contrast: more) {
+  :root { --text-tertiary: rgba(0,0,0,.72); --border: #8A8580; }
+  .tabs, .mobile-submit { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; border-color: #000; }
 }
 </style>
 </head>

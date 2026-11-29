@@ -1,3 +1,14 @@
+/* Accessibilité : avec « réduire les animations », les défilements programmés
+   (scrollIntoView / scrollTo en mode smooth) deviennent instantanés. */
+(function () {
+  if (!window.matchMedia || !matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const noSmooth = o => (o && typeof o === 'object') ? Object.assign({}, o, { behavior: 'auto' }) : o;
+  const sIV = Element.prototype.scrollIntoView;
+  Element.prototype.scrollIntoView = function (o) { return sIV.call(this, noSmooth(o)); };
+  const sT = window.scrollTo.bind(window);
+  window.scrollTo = function (a, b) { return typeof a === 'object' ? sT(noSmooth(a)) : sT(a, b); };
+})();
+
 /* ════════════════════════════════════════════════════════════
    APP.JS — Orchestration, événements, cycle de vie
    ════════════════════════════════════════════════════════════ */
