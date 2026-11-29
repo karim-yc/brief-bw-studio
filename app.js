@@ -1,3 +1,6 @@
+/* Durée d'affichage unique des messages de succès / info (apple-design §16). */
+const FEEDBACK_MS = 4000;
+
 /* Accessibilité : avec « réduire les animations », les défilements programmés
    (scrollIntoView / scrollTo en mode smooth) deviennent instantanés. */
 (function () {
@@ -119,7 +122,7 @@
         wrap.addEventListener('animationend', () => wrap.classList.remove('field-error-shake'), { once: true });
       }
     });
-    showToast('Complétez les champs en rouge avant de continuer');
+    showToast('Complétez les champs en rouge avant de continuer', 'error');
     return false;
   }
 
@@ -409,8 +412,8 @@
   function handleFiles(newFiles) {
     const MAX = 3, MAX_SIZE = 5 * 1024 * 1024;
     newFiles.forEach(f => {
-      if (State.files.length >= MAX) { showToast(`Maximum ${MAX} fichiers autorisés.`); return; }
-      if (f.size > MAX_SIZE) { showToast(`${f.name} dépasse 5 Mo.`); return; }
+      if (State.files.length >= MAX) { showToast(`Maximum ${MAX} fichiers autorisés.`, 'error'); return; }
+      if (f.size > MAX_SIZE) { showToast(`${f.name} dépasse 5 Mo.`, 'error'); return; }
       if (State.files.some(x => x.name === f.name && x.size === f.size)) return;
       State.files.push({ name: f.name, type: f.type, size: f.size, _file: f });
     });
@@ -447,8 +450,8 @@
   function handleRapideFiles(newFiles) {
     const MAX = 3, MAX_SIZE = 5 * 1024 * 1024;
     newFiles.forEach(f => {
-      if (State.rapideFiles.length >= MAX) { showToast(`Maximum ${MAX} fichiers autorisés.`); return; }
-      if (f.size > MAX_SIZE) { showToast(`${f.name} dépasse 5 Mo.`); return; }
+      if (State.rapideFiles.length >= MAX) { showToast(`Maximum ${MAX} fichiers autorisés.`, 'error'); return; }
+      if (f.size > MAX_SIZE) { showToast(`${f.name} dépasse 5 Mo.`, 'error'); return; }
       if (State.rapideFiles.some(x => x.name === f.name && x.size === f.size)) return;
       State.rapideFiles.push({ name: f.name, type: f.type, size: f.size, _file: f });
     });
@@ -632,7 +635,7 @@
       .forEach(el => {
         el.classList.add('show');
         clearTimeout(el._hideTimer);
-        el._hideTimer = setTimeout(() => el.classList.remove('show'), 2500);
+        el._hideTimer = setTimeout(() => el.classList.remove('show'), FEEDBACK_MS);
       });
   }
 
@@ -641,7 +644,7 @@
      ════════════════════════════════════════════════════════════ */
   async function submitBrief() {
     if (!State.isReadyToSubmit()) {
-      showToast('Complétez les champs bloquants avant de soumettre');
+      showToast('Complétez les champs bloquants avant de soumettre', 'error');
       return;
     }
 
@@ -679,7 +682,7 @@
       submitBtns.forEach((b, i) => {
         if (b) { b.disabled = false; b.textContent = originalLabels[i]; }
       });
-      showToast('Échec d\'envoi — brouillon conservé. Vérifiez votre connexion et réessayez.');
+      showToast('Échec d\'envoi — brouillon conservé. Vérifiez votre connexion et réessayez.', 'error');
     }
   }
 
@@ -822,11 +825,23 @@
     });
   }
 
+  /* Messages de retour (apple-design §16) : succès et infos s'effacent après
+     une durée unique (FEEDBACK_MS) ; les erreurs restent jusqu'à ce que
+     l'utilisateur agisse (clic sur le message, saisie, ou message suivant). */
   function showToast(msg, type) {
     const t = document.getElementById('toast');
+    clearTimeout(t._timer);
     t.textContent = msg;
     t.className = 'toast show' + (type ? ' toast-' + type : '');
-    setTimeout(() => t.classList.remove('show'), 3500);
+    t.setAttribute('role', type === 'error' ? 'alert' : 'status');
+    if (type === 'error') {
+      const hide = () => { t.classList.remove('show'); document.removeEventListener('input', hide, true); };
+      t.onclick = hide;
+      document.addEventListener('input', hide, true);
+    } else {
+      t.onclick = null;
+      t._timer = setTimeout(() => t.classList.remove('show'), FEEDBACK_MS);
+    }
   }
 
   /* ════════════════════════════════════════════════════════════
@@ -907,7 +922,7 @@
     const prio = document.getElementById('r-priorite').dataset.value;
 
     if (!dept || !ref || !desc || !launch || !prio || !rapideSupports.size) {
-      showToast('Complétez tous les champs du brief rapide');
+      showToast('Complétez tous les champs du brief rapide', 'error');
       return;
     }
 
@@ -938,7 +953,7 @@
     } catch (err) {
       console.error('[BW Submit Rapide] Échec envoi:', err.message);
       if (rBtn) { rBtn.disabled = false; rBtn.textContent = rBtnLabel; }
-      showToast('Échec d\'envoi — brouillon conservé. Vérifiez votre connexion et réessayez.');
+      showToast('Échec d\'envoi — brouillon conservé. Vérifiez votre connexion et réessayez.', 'error');
     }
   }
 

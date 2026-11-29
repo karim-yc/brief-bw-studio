@@ -1927,6 +1927,18 @@ async function loadAccessList() {
   }).join('');
 }
 
+/* ── Messages de retour (apple-design §16 « Feedback ») ──────────
+   Succès : une seule durée d'affichage pour tout le site (BW_FEEDBACK_MS).
+   Erreurs : restent affichées jusqu'au prochain message ou action. */
+const BW_FEEDBACK_MS = 4000;
+function _bwFeedback(fb, text, ok) {
+  if (!fb) return;
+  clearTimeout(fb._bwTimer);
+  fb.textContent = text;
+  fb.style.color = ok ? '#4ade80' : '#ff4d4d';
+  if (ok) fb._bwTimer = setTimeout(() => { fb.textContent = ''; }, BW_FEEDBACK_MS);
+}
+
 async function resetUserPassword(email, btn) {
   if (!sbClient || !email) return;
   const fb = G('access-feedback');
@@ -1935,11 +1947,11 @@ async function resetUserPassword(email, btn) {
     redirectTo: 'https://karim-yc.github.io/brief-bw-studio/login.html'
   });
   if (error) {
-    if (fb) { fb.textContent = '⚠ ' + (error.message || 'Erreur'); fb.style.color = '#ff4d4d'; setTimeout(() => { if(fb) fb.textContent=''; }, 3000); }
+    _bwFeedback(fb, '⚠ ' + (error.message || 'Erreur'), false);
     btn.disabled = false;
     return;
   }
-  if (fb) { fb.textContent = `✓ Lien de réinitialisation envoyé à ${email}`; fb.style.color = '#4ade80'; setTimeout(() => { if(fb) fb.textContent=''; }, 4000); }
+  _bwFeedback(fb, `✓ Lien de réinitialisation envoyé à ${email}`, true);
   btn.disabled = false;
 }
 
@@ -1964,15 +1976,15 @@ async function saveEmail(userId, newEmail) {
   const fb = G('access-feedback');
   newEmail = (newEmail || '').trim();
   if (newEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newEmail)) {
-    if (fb) { fb.textContent = '⚠ Adresse email invalide'; fb.style.color = '#ff4d4d'; setTimeout(() => { if(fb) fb.textContent=''; }, 3000); }
+    _bwFeedback(fb, '⚠ Adresse email invalide', false);
     return;
   }
   const { error } = await sbClient.from('bw_profiles').update({ email: newEmail || null }).eq('id', userId);
   if (error) {
-    if (fb) { fb.textContent = '⚠ ' + (error.message || 'Erreur'); fb.style.color = '#ff4d4d'; setTimeout(() => { if(fb) fb.textContent=''; }, 3000); }
+    _bwFeedback(fb, '⚠ ' + (error.message || 'Erreur'), false);
     return;
   }
-  if (fb) { fb.textContent = newEmail ? `✓ Email mis à jour : ${newEmail}` : '✓ Email supprimé'; fb.style.color = '#4ade80'; setTimeout(() => { if(fb) fb.textContent=''; }, 3000); }
+  _bwFeedback(fb, newEmail ? `✓ Email mis à jour : ${newEmail}` : '✓ Email supprimé', true);
   loadAccessList();
 }
 
@@ -1984,13 +1996,13 @@ async function toggleUserRole(userId, currentRoleVal, btn) {
   const { error } = await sbClient.from('bw_profiles').update({ role: newRole }).eq('id', userId);
   const fb = G('access-feedback');
   if (error) {
-    if (fb) { fb.textContent = '⚠ ' + (error.message || 'Impossible de modifier le rôle'); fb.style.color = '#ff4d4d'; }
+    _bwFeedback(fb, '⚠ ' + (error.message || 'Impossible de modifier le rôle'), false);
     btn.disabled = false;
     btn.textContent = currentRoleVal === 'studio' ? 'Studio' : 'Demandeur';
     return;
   }
   _bwProfilesCache = null;
-  if (fb) { fb.textContent = '✓ Rôle mis à jour'; fb.style.color = '#4ade80'; setTimeout(() => { if (fb) fb.textContent = ''; }, 2500); }
+  _bwFeedback(fb, '✓ Rôle mis à jour', true);
   loadAccessList();
 }
 
@@ -2038,7 +2050,7 @@ async function submitInvite() {
   sucEl.style.display = 'block';
   sucEl.textContent = `✓ Invitation envoyée à ${email}. Ils recevront un email pour confirmer leur compte et définir leur mot de passe.`;
   btn.textContent = 'Envoyé ✓';
-  setTimeout(() => closeInviteModal(), 4000);
+  setTimeout(() => closeInviteModal(), BW_FEEDBACK_MS);
 }
 
 /* ── Profile Drawer ──────────────────────────────────────── */
@@ -5505,8 +5517,10 @@ function showRealtimeToast(msg, type) {
   t.textContent = msg;
   t.style.opacity = '1';
   clearTimeout(t._timer);
-  const delay = isError ? 8000 : 4000;
-  t._timer = setTimeout(() => { t.style.opacity = '0'; t.style.pointerEvents = 'none'; }, delay);
+  // Erreur : reste affichée jusqu'au clic. Info : durée unique BW_FEEDBACK_MS.
+  if (!isError) t._timer = setTimeout(() => { t.style.opacity = '0'; t.style.pointerEvents = 'none'; }, BW_FEEDBACK_MS);
+  t.setAttribute('role', isError ? 'alert' : 'status');
+  t.title = isError ? 'Cliquer pour fermer' : '';
   if (isError) t.onclick = () => { clearTimeout(t._timer); t.style.opacity = '0'; t.style.pointerEvents = 'none'; };
 }
 

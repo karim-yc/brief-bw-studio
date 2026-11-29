@@ -2392,6 +2392,7 @@ select:focus { border-bottom-color:var(--black); }
 /* Toast variants */
 .toast.toast-warning { background: #f59e0b; }
 .toast.toast-success { background: #059669; }
+.toast.toast-error { background: #b91c1c; pointer-events: auto; cursor: pointer; }
 
 /* ── Snav user row ──────────────────────────────────────── */
 #snav-user-row{display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none;border-radius:8px;padding:4px;margin:-4px;transition:background var(--t-fast)}
