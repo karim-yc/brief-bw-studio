@@ -278,7 +278,7 @@ const Render = {
       const liv = State.data.supportLivrables?.[sid] || '';
       return `
         <div class="pack-row pack-row-supports">
-          <span style="font-size:13px">${sup.label}</span>
+          <span style="font-size:0.8125rem">${sup.label}</span>
           <input type="text" data-format-field="${sid}" placeholder="Format" value="${this.esc(fmt)}">
           <input type="number" min="1" data-volume-field="${sid}" placeholder="Nb" value="${this.esc(vol)}" title="Nombre de déclinaisons visuelles">
           <select data-support-livrable-field="${sid}">
@@ -319,7 +319,7 @@ const Render = {
 
     let body;
     if (!type) {
-      body = `<p style="color:var(--text-tertiary);font-size:13px">Sélectionnez d\'abord un type de demande à l\'étape 2.</p>`;
+      body = `<p style="color:var(--text-tertiary);font-size:0.8125rem">Sélectionnez d\'abord un type de demande à l\'étape 2.</p>`;
     } else if (type === 'packaging') {
       body = this.packagingFields(fields);
     } else {
@@ -527,7 +527,7 @@ ${Recap.toHtml(r)}
       <div class="wz-step1-layout">
         <div class="wz-step1-col wz-card">
           <div class="wz-card-label">ÉTAPE 1 SUR 4</div>
-          <div class="wz-card-title" style="font-size:22px;font-weight:700;color:var(--text);margin:6px 0 4px">Qui fait la demande ?</div>
+          <div class="wz-card-title" style="font-size:1.375rem;font-weight:700;color:var(--text);margin:6px 0 4px">Qui fait la demande ?</div>
           <div class="wz-card-sub" style="margin-bottom:24px">Identification du demandeur et de la marque concernée.</div>
           ${marqueHtml}
           <div class="field-row" style="margin-top:4px">

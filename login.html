@@ -9,6 +9,8 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.6/dist/umd/supabase.js"></script>
   <style>
+:root{--track-tight:-0.02em;--track-snug:-0.01em;--track-wide:0.03em;--track-caps:0.08em;--track-display:0.1em;}
+
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: 'Inter', sans-serif;
@@ -43,23 +45,23 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 13px;
+      font-size: 0.8125rem;
       font-weight: 800;
       color: #000;
-      letter-spacing: -.5px;
+      letter-spacing: var(--track-tight);
     }
-    .logo-text { font-size: 15px; font-weight: 700; color: #f0f0f0; }
-    .logo-sub  { font-size: 11px; color: #444; }
-    h1 { font-size: 20px; font-weight: 700; color: #f0f0f0; margin-bottom: 6px; }
-    .subtitle { font-size: 13px; color: #555; margin-bottom: 28px; line-height: 1.5; }
-    label { display: block; font-size: 12px; font-weight: 500; color: #888; margin-bottom: 6px; }
+    .logo-text { font-size: 0.9375rem; font-weight: 700; color: #f0f0f0; }
+    .logo-sub  { font-size: 0.6875rem; color: #444; }
+    h1 { font-size: 1.25rem; font-weight: 700; color: #f0f0f0; margin-bottom: 6px; }
+    .subtitle { font-size: 0.8125rem; color: #555; margin-bottom: 28px; line-height: 1.5; }
+    label { display: block; font-size: 0.75rem; font-weight: 500; color: #888; margin-bottom: 6px; }
     input[type="password"], input[type="email"] {
       width: 100%;
       background: #1a1a1a;
       border: 1.5px solid #252525;
       border-radius: 10px;
       padding: 11px 14px;
-      font-size: 14px;
+      font-size: 0.875rem;
       color: #f0f0f0;
       font-family: inherit;
       outline: none;
@@ -80,14 +82,14 @@
       transition: width .3s, background .3s;
       width: 0;
     }
-    .strength-label { font-size: 11px; color: #444; margin-top: 4px; }
+    .strength-label { font-size: 0.6875rem; color: #444; margin-top: 4px; }
     .btn-primary {
       width: 100%;
       padding: 12px;
       background: #DFFF00;
       border: none;
       border-radius: 10px;
-      font-size: 14px;
+      font-size: 0.875rem;
       font-weight: 700;
       color: #000;
       cursor: pointer;
@@ -96,7 +98,7 @@
       transition: opacity .15s;
     }
     .btn-primary:disabled { opacity: .45; cursor: not-allowed; }
-    .error { color: #ff4d4d; font-size: 12.5px; margin-top: 12px; min-height: 16px; }
+    .error { color: #ff4d4d; font-size: 0.78125rem; margin-top: 12px; min-height: 16px; }
     .success-state { text-align: center; }
     .success-icon {
       width: 56px;
@@ -108,11 +110,11 @@
       align-items: center;
       justify-content: center;
       margin: 0 auto 20px;
-      font-size: 24px;
+      font-size: 1.5rem;
       color: #4ade80;
     }
-    .success-state h2 { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
-    .success-state p { font-size: 13px; color: #555; line-height: 1.6; margin-bottom: 24px; }
+    .success-state h2 { font-size: 1.125rem; font-weight: 700; margin-bottom: 8px; }
+    .success-state p { font-size: 0.8125rem; color: #555; line-height: 1.6; margin-bottom: 24px; }
     .btn-link {
       display: inline-flex;
       align-items: center;
@@ -120,7 +122,7 @@
       padding: 10px 20px;
       background: #DFFF00;
       border-radius: 10px;
-      font-size: 13.5px;
+      font-size: 0.84375rem;
       font-weight: 700;
       color: #000;
       text-decoration: none;
@@ -137,7 +139,7 @@
       align-items: center;
       justify-content: center;
       margin: 0 auto 20px;
-      font-size: 24px;
+      font-size: 1.5rem;
       color: #ff4d4d;
     }
 /* ── Retour tactile immédiat (apple-design §1) ──
@@ -197,7 +199,7 @@ html { -webkit-tap-highlight-color: transparent; }
 
   <!-- État : chargement -->
   <div id="state-loading">
-    <div style="text-align:center;color:#444;font-size:13px;padding:20px 0">Vérification du lien…</div>
+    <div style="text-align:center;color:#444;font-size:0.8125rem;padding:20px 0">Vérification du lien…</div>
   </div>
 
   <!-- État : définir le mot de passe -->
@@ -229,12 +231,12 @@ html { -webkit-tap-highlight-color: transparent; }
   <!-- État : lien invalide / expiré -->
   <div id="state-error" style="display:none" class="error-state">
     <div class="error-icon"><i class="ti ti-link-off"></i></div>
-    <h2 style="font-size:17px;margin-bottom:8px">Lien expiré ou invalide</h2>
-    <p style="font-size:13px;color:#555;line-height:1.6;margin-bottom:24px">
+    <h2 style="font-size:1.0625rem;margin-bottom:8px">Lien expiré ou invalide</h2>
+    <p style="font-size:0.8125rem;color:#555;line-height:1.6;margin-bottom:24px">
       Ce lien n'est utilisable qu'une seule fois et expire après 24 h.<br>
       Demandez à votre administrateur de vous renvoyer une invitation.
     </p>
-    <a href="index.html" style="font-size:13px;color:#555;text-decoration:none">← Retour à l'accueil</a>
+    <a href="index.html" style="font-size:0.8125rem;color:#555;text-decoration:none">← Retour à l'accueil</a>
   </div>
 </div>
 

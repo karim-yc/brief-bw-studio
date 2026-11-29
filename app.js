@@ -340,8 +340,8 @@
 
     const hint = document.createElement('div');
     hint.id = 'bw-deadline-suggest';
-    hint.style.cssText = 'font-size:11px;color:#4f46e5;margin-top:4px;display:flex;align-items:center;gap:6px';
-    hint.innerHTML = `<i class="ti ti-calendar-check" style="font-size:12px"></i> Suggestion : <strong>${fmtD}</strong> (J+${days} ouvrés) <button type="button" style="background:#eef2ff;border:none;border-radius:4px;padding:2px 8px;font-size:11px;font-weight:600;color:#4f46e5;cursor:pointer;font-family:Inter,sans-serif">Appliquer</button>`;
+    hint.style.cssText = 'font-size:0.6875rem;color:#4f46e5;margin-top:4px;display:flex;align-items:center;gap:6px';
+    hint.innerHTML = `<i class="ti ti-calendar-check" style="font-size:0.75rem"></i> Suggestion : <strong>${fmtD}</strong> (J+${days} ouvrés) <button type="button" style="background:#eef2ff;border:none;border-radius:4px;padding:2px 8px;font-size:0.6875rem;font-weight:600;color:#4f46e5;cursor:pointer;font-family:Inter,sans-serif">Appliquer</button>`;
     hint.querySelector('button').addEventListener('click', () => {
       input.value = isoDate;
       State.data.dateLancement = isoDate;
@@ -691,12 +691,12 @@
     const wrap = document.createElement('div');
     wrap.style.cssText = 'display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 24px;text-align:center;gap:16px;min-height:60vh';
     wrap.innerHTML = `
-      <div style="width:64px;height:64px;border-radius:50%;background:#dcfce7;display:flex;align-items:center;justify-content:center;font-size:28px">✓</div>
-      <h2 style="font-size:20px;font-weight:700;color:var(--text,#111);margin:0">Brief ${briefId} envoyé !</h2>
-      <p style="font-size:14px;color:var(--text-secondary,#6b7280);margin:0;max-width:360px">Votre demande a bien été transmise au studio.${gcMsg ? '<br><span style="color:#16a34a">'+gcMsg+'</span>' : ''}</p>
+      <div style="width:64px;height:64px;border-radius:50%;background:#dcfce7;display:flex;align-items:center;justify-content:center;font-size:1.75rem">✓</div>
+      <h2 style="font-size:1.25rem;font-weight:700;color:var(--text,#111);margin:0">Brief ${briefId} envoyé !</h2>
+      <p style="font-size:0.875rem;color:var(--text-secondary,#6b7280);margin:0;max-width:360px">Votre demande a bien été transmise au studio.${gcMsg ? '<br><span style="color:#16a34a">'+gcMsg+'</span>' : ''}</p>
       <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:8px">
-        <a href="dashboard.html" style="padding:10px 20px;background:#111;color:#fff;border-radius:8px;text-decoration:none;font-size:13px;font-weight:600">Voir le dashboard</a>
-        <button onclick="location.reload()" style="padding:10px 20px;background:#fff;color:#111;border:1.5px solid #e2e8f0;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer">Nouveau brief</button>
+        <a href="dashboard.html" style="padding:10px 20px;background:#111;color:#fff;border-radius:8px;text-decoration:none;font-size:0.8125rem;font-weight:600">Voir le dashboard</a>
+        <button onclick="location.reload()" style="padding:10px 20px;background:#fff;color:#111;border:1.5px solid #e2e8f0;border-radius:8px;font-size:0.8125rem;font-weight:600;cursor:pointer">Nouveau brief</button>
       </div>
     `;
     const main = document.querySelector('.main-layout') || document.querySelector('main') || document.body;
