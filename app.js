@@ -1942,20 +1942,29 @@ function openProfileDrawer() {
   if (sucEl) sucEl.style.display = 'none';
   const stEl = document.getElementById('pf-avatar-status');
   if (stEl) stEl.textContent = '';
+  // Interruptible (apple-design §3) : annule une fermeture en cours, puis
+  // anime depuis la position actuelle du tiroir (la transition CSS repart
+  // de la valeur affichée, sans saut).
+  clearTimeout(drawer._pfHideTimer);
   overlay.style.display = 'block';
   drawer.style.display  = 'block';
-  setTimeout(() => { drawer.style.transform = 'translateX(0)'; }, 10);
+  void drawer.offsetWidth; // applique display:block avant de lancer la transition
+  drawer.style.transform = 'translateX(0)';
 }
 
 function closeProfileDrawer() {
   const overlay = document.getElementById('profile-drawer-overlay');
   const drawer  = document.getElementById('profile-drawer');
   if (!drawer) return;
+  clearTimeout(drawer._pfHideTimer);
   drawer.style.transform = 'translateX(100%)';
-  setTimeout(() => {
+  // Cache le tiroir à la fin de la transition, sauf s'il a été rouvert entre-temps.
+  const dur = parseFloat(getComputedStyle(drawer).transitionDuration) * 1000 || 0;
+  drawer._pfHideTimer = setTimeout(() => {
+    if (drawer.style.transform !== 'translateX(100%)') return;
     drawer.style.display = 'none';
     if (overlay) overlay.style.display = 'none';
-  }, 260);
+  }, dur + 20);
 }
 
 function _pfAvatarDisplay(avatarUrl, nom) {
