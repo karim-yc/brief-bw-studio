@@ -2420,6 +2420,19 @@ select:focus { border-bottom-color:var(--black); }
   font-size: var(--text-2xs); color: var(--text-tertiary);
 }
 
+/* ── Retour tactile immédiat (apple-design §1) ──
+   L'élément réagit dès l'appui (pointer-down), pas au relâchement.
+   On utilise la propriété `scale` (et non `transform`) pour ne pas écraser
+   les translateY des :hover existants. Pas de transition à l'appui : la
+   réponse est instantanée. `ontouchstart` sur <body> active :active sur iOS. */
+html { -webkit-tap-highlight-color: transparent; }
+:where(button, [role="button"], input[type="submit"], input[type="button"], a[class*="btn"], .pill, .marque-pill, .tab, .hdr-tab, .page-tab, .drawer-tab, .snav-item, .snav-brand-item, .mob-nav-item, .filter-chip, .fchip, .chip-mybriefs, .ai-cl-chip, .status-pill, .edit-prio-pill, .pd-pill, .view-btn, .sb-section-item, .sb-issue-item):not(:disabled):not([aria-disabled="true"]):active { scale: .97; }
+:where(.select-card, .type-card, .support-card, .rapide-card, .hist-item, .brief-card, .kpi-card, .kpi-card-lg, .stat-card, .fichier-card):active { scale: .985; }
+@media (prefers-reduced-motion: reduce) {
+  :where(button, [role="button"], input[type="submit"], input[type="button"], a[class*="btn"], .pill, .marque-pill, .tab, .hdr-tab, .page-tab, .drawer-tab, .snav-item, .snav-brand-item, .mob-nav-item, .filter-chip, .fchip, .chip-mybriefs, .ai-cl-chip, .status-pill, .edit-prio-pill, .pd-pill, .view-btn, .sb-section-item, .sb-issue-item):not(:disabled):not([aria-disabled="true"]):active,
+  :where(.select-card, .type-card, .support-card, .rapide-card, .hist-item, .brief-card, .kpi-card, .kpi-card-lg, .stat-card, .fichier-card):active { scale: none; opacity: .8; }
+}
+
 /* ── Accessibilité — prefers-reduced-motion (WCAG 2.3.3) ── */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
