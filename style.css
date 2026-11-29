@@ -1098,6 +1098,15 @@ select:focus { border-bottom-color:var(--black); }
 .hist-item:hover .hist-dup-btn { opacity: 1; }
 .hist-dup-btn:hover { background: var(--indigo-bg); color: var(--indigo); }
 
+/* Les actions de l'historique ne doivent pas dépendre du survol (apple-design §16
+   « Familiarité / Flexibilité ») : visibles au clavier, et toujours visibles
+   sur écran tactile, avec une zone de toucher plus grande. */
+.hist-item:focus-within .hist-del-btn,
+.hist-item:focus-within .hist-dup-btn { opacity: 1; }
+@media (hover: none) {
+  .hist-del-btn, .hist-dup-btn { opacity: .6; width: 32px; height: 32px; }
+}
+
 .context-warning {
   margin-bottom: 10px; border-radius: 10px;
   background: var(--warning-bg); border: 1px solid var(--warning-border);
