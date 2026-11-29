@@ -236,7 +236,7 @@ body{font-family:-apple-system, BlinkMacSystemFont, Inter, system-ui, sans-serif
 .kanban-card.dragging{opacity:.3;cursor:grabbing;box-shadow:none;transform:none}
 .kanban-card{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .kanban-ghost{position:fixed!important;left:0;top:0;margin:0;z-index:9000;pointer-events:none;opacity:1!important;cursor:grabbing;box-shadow:0 14px 36px rgba(0,0,0,.18);transition:none;will-change:transform}
-.kanban-ghost.settling{transition:transform var(--t-anim) cubic-bezier(.2,.8,.2,1),box-shadow var(--t-anim);box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.kanban-ghost.settling{transition:transform var(--spring-flick-dur) var(--spring-flick),box-shadow var(--t-anim);box-shadow:0 1px 4px rgba(0,0,0,.05)}
 .kanban-col-body{transition:background var(--t-fast),box-shadow var(--t-fast)}
 .kanban-col-body.drag-over{background:rgba(226,241,41,.12);box-shadow:inset 0 0 0 2px rgba(226,241,41,.6);border-radius:0 0 12px 12px}
 .kanban-empty{padding:16px 12px;font-size:var(--text-xs);color:var(--text-tertiary);text-align:center;border-radius:8px}
@@ -342,7 +342,7 @@ body{font-family:-apple-system, BlinkMacSystemFont, Inter, system-ui, sans-serif
 /* ── Detail drawer ────────────────────────────────────────────── */
 .drawer-overlay{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:200;opacity:0;pointer-events:none;transition:opacity var(--t-med)}
 .drawer-overlay.open{opacity:1;pointer-events:all}
-.drawer{position:fixed;top:0;right:0;bottom:0;width:480px;max-width:100vw;background:#fff;z-index:201;transform:translateX(100%);transition:transform .28s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column;box-shadow:-8px 0 40px rgba(0,0,0,.12)}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:480px;max-width:100vw;background:#fff;z-index:201;transform:translateX(100%);transition:transform var(--spring-dur) var(--spring);display:flex;flex-direction:column;box-shadow:-8px 0 40px rgba(0,0,0,.12)}
 .drawer.open{transform:translateX(0)}
 .drawer-head{background:#000000;padding:20px 20px 0;display:flex;flex-direction:column;gap:0;flex-shrink:0}
 .drawer-head-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-bottom:14px}
@@ -998,6 +998,19 @@ body { overflow-x: hidden; max-width: 100vw; }
 @media (max-width: 600px) {
   .mobile-bottom-nav { height: auto; min-height: 60px; padding-bottom: env(safe-area-inset-bottom); }
   .toast, #bw-rt-toast, #bw-undo-toast { bottom: calc(76px + env(safe-area-inset-bottom)) !important; }
+}
+
+/* ── Ressorts Apple (apple-design §4) ─────────────────────────────
+   Calculés à partir de l'équation d'un ressort, puis échantillonnés en
+   linear() :
+   --spring       : amorti critique (damping 1.0, réponse 0,35 s) — aucun
+                    rebond. Tiroirs, menus, panneaux.
+   --spring-flick : léger rebond (damping 0.8, réponse 0,38 s, +1,5 %) —
+                    réservé aux gestes qui portent de l'élan (carte lâchée).
+   Navigateurs sans linear() : courbes cubic-bezier proches. */
+:root { --spring: cubic-bezier(.22,1,.36,1); --spring-flick: cubic-bezier(.34,1.25,.64,1); --spring-dur: .5s; --spring-flick-dur: .6s; }
+@supports (transition-timing-function: linear(0, 1)) {
+  :root { --spring: linear(0, 0.0547, 0.1726, 0.309, 0.4408, 0.5577, 0.656, 0.7361, 0.7997, 0.8493, 0.8874, 0.9164, 0.9383, 0.9547, 0.9668, 0.9758, 0.9824, 0.9872, 0.9908, 0.9934, 0.9952, 0.9966, 0.9975, 0.9982, 1); --spring-flick: linear(0, 0.0458, 0.1531, 0.2875, 0.4267, 0.5569, 0.671, 0.7658, 0.8414, 0.8993, 0.9419, 0.9718, 0.9919, 1.0043, 1.0113, 1.0145, 1.0151, 1.0142, 1.0125, 1.0105, 1.0084, 1.0064, 1.0047, 1.0033, 1.0022, 1.0014, 1.0008, 1.0004, 1.0001, 0.9999, 1); }
 }
 /* ── Filter chip groups (nouvelle UI filtres) ─────────────── */
 .fchips-group{display:flex;gap:3px;align-items:center;flex-wrap:nowrap}
@@ -1739,7 +1752,7 @@ html{ -webkit-tap-highlight-color: transparent; }@media (hover:hover){{ -webkit-
 
 <!-- ═══ DRAWER PROFIL ══════════════════════════════════════= -->
 <div id="profile-drawer-overlay" onclick="closeProfileDrawer()" style="display:none;position:fixed;inset:0;z-index:8800;background:rgba(0,0,0,.45);backdrop-filter:blur(2px)"></div>
-<div id="profile-drawer" style="display:none;position:fixed;top:0;right:0;width:360px;height:100vh;z-index:8850;background:#111;border-left:1px solid #222;overflow-y:auto;font-family:-apple-system, BlinkMacSystemFont, Inter, system-ui, sans-serif;transform:translateX(100%);transition:transform var(--t-med) cubic-bezier(.4,0,.2,1)">
+<div id="profile-drawer" style="display:none;position:fixed;top:0;right:0;width:360px;height:100vh;z-index:8850;background:#111;border-left:1px solid #222;overflow-y:auto;font-family:-apple-system, BlinkMacSystemFont, Inter, system-ui, sans-serif;transform:translateX(100%);transition:transform var(--spring-dur) var(--spring)">
   <div style="padding:18px 24px;border-bottom:1px solid #1e1e1e;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#111;z-index:1">
     <div style="font-size:var(--text-lg);font-weight:700;color:#f0f0f0">Mon profil</div>
     <button onclick="closeProfileDrawer()" style="background:none;border:none;color:#555;font-size:1.375rem;cursor:pointer;line-height:1;padding:0 4px;transition:color var(--t-fast)" onmouseover="if(window.BW_HOVER!==false){this.style.color='#f0f0f0'}" onmouseout="this.style.color='#555'">×</button>
@@ -3844,7 +3857,7 @@ function _kdFinish(commit) {
   requestAnimationFrame(() => { g.style.transform = `translate3d(${r.left}px, ${r.top}px, 0) scale(1)`; });
   const done = () => { g.remove(); dest.classList.remove('dragging'); card.classList.remove('dragging'); };
   g.addEventListener('transitionend', done, { once: true });
-  setTimeout(done, 450); // filet de sécurité
+  setTimeout(done, 700); // filet de sécurité (durée du ressort + marge)
 }
 
 document.addEventListener('pointerup', e => { if (_kd.st && e.pointerId === _kd.st.pid) _kdFinish(true); });
@@ -5771,6 +5784,6 @@ async function submitSetPassword() {
 <div id="bw-undo-toast" role="status" aria-live="polite" aria-atomic="true"><span id="bw-undo-msg"></span><button onclick="bwUndoAction()">Annuler</button></div>
 
 <script src="spotlight.js?v=1"></script>
-<script src="swipe.js?v=1"></script>
+<script src="swipe.js?v=2"></script>
 </body>
 </html>

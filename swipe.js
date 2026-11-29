@@ -14,7 +14,8 @@
     ['profile-drawer', 'profile-drawer-overlay'], // dashboard + formulaire : profil
     ['drawer', 'dr-overlay'],                    // formulaire : historique
   ];
-  const EASE = 'cubic-bezier(.22,1,.36,1)';
+  // Ressort Apple sans rebond, défini en CSS (--spring) ; repli si absent
+  const EASE = 'var(--spring, cubic-bezier(.22,1,.36,1))';
   const reduce = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const project = (v, d = 0.998) => ((v / 1000) * d) / (1 - d); // px/s → distance projetée
 
@@ -56,7 +57,7 @@
       const a = st.hist[0], b = st.hist[st.hist.length - 1];
       const v = b.t > a.t ? ((b.x - a.x) / (b.t - a.t)) * 1000 : 0;
       const close = !cancelled && st.dx + project(v) > st.w * 0.45;
-      const dur = reduce() ? 0 : 280;
+      const dur = reduce() ? 0 : 500;
       el.style.transition = dur ? `transform ${dur}ms ${EASE}` : 'none';
       if (overlay) overlay.style.transition = dur ? `opacity ${dur}ms ${EASE}` : 'none';
       // Empêche le clic qui suit un glisser (n'ouvre/ferme rien par erreur)
@@ -79,7 +80,7 @@
             el.style.transition = '';
             if (!st.base) el.style.transform = '';
             if (overlay) { overlay.style.transition = ''; overlay.style.opacity = ''; }
-          }, 320);
+          }, 540);
         }, dur);
       } else {
         el.style.transform = st.base || '';

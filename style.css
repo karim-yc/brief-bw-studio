@@ -932,11 +932,11 @@ select:focus { border-bottom-color:var(--black); }
     z-index: 200;
     transform: translateX(-100%);
     visibility: hidden;
-    transition: transform .34s cubic-bezier(.22,1,.36,1), visibility 0s linear .34s;
+    transition: transform var(--spring-dur) var(--spring), visibility 0s linear var(--spring-dur);
     overflow-y: auto;
     flex-direction: column;
   }
-  .sidebar.is-open { transform: translateX(0); visibility: visible; transition: transform .34s cubic-bezier(.22,1,.36,1), visibility 0s; }
+  .sidebar.is-open { transform: translateX(0); visibility: visible; transition: transform var(--spring-dur) var(--spring), visibility 0s; }
   .sidebar-overlay { display: block; position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 199; opacity: 0; visibility: hidden; transition: opacity .25s ease, visibility 0s linear .25s; }
   .sidebar-overlay.is-open { opacity: 1; visibility: visible; transition: opacity .25s ease, visibility 0s; }
   .app-content { margin-left: 0; }
@@ -1026,7 +1026,7 @@ select:focus { border-bottom-color:var(--black); }
   background: var(--surface); z-index: 301;
   display: flex; flex-direction: column;
   transform: translateX(100%);
-  transition: transform var(--t-slow) var(--ease);
+  transition: transform var(--spring-dur) var(--spring);
   box-shadow: -20px 0 60px rgba(0,0,0,0.15);
 }
 .drawer.open { transform: translateX(0); }
@@ -2408,7 +2408,7 @@ select:focus { border-bottom-color:var(--black); }
 
 /* ── Profile Drawer ─────────────────────────────────────── */
 .pf-overlay{position:fixed;inset:0;z-index:8800;background:rgba(0,0,0,.45);backdrop-filter:blur(2px)}
-.pf-drawer{position:fixed;top:0;right:0;width:360px;height:100vh;z-index:8850;background:var(--surface-elevated);border-left:1px solid #222;overflow-y:auto;font-family:-apple-system, BlinkMacSystemFont, Inter, system-ui, sans-serif;transform:translateX(100%);transition:transform var(--t-med) cubic-bezier(.4,0,.2,1)}
+.pf-drawer{position:fixed;top:0;right:0;width:360px;height:100vh;z-index:8850;background:var(--surface-elevated);border-left:1px solid #222;overflow-y:auto;font-family:-apple-system, BlinkMacSystemFont, Inter, system-ui, sans-serif;transform:translateX(100%);transition:transform var(--spring-dur) var(--spring)}
 .pf-drawer-head{padding:18px 24px;border-bottom:1px solid #1e1e1e;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--surface-elevated);z-index:1}
 .pf-drawer-title{font-size:var(--text-lg);font-weight:700;color:#f0f0f0}
 .pf-drawer-close{background:none;border:none;color:#555;font-size:1.375rem;cursor:pointer;line-height:1;padding:0 4px;transition:color var(--t-fast)}
@@ -2564,6 +2564,20 @@ html{ -webkit-tap-highlight-color: transparent; }@media (hover:hover){{ -webkit-
 .bw-undo-msg { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bw-undo-btn { min-height: 36px; padding: 0 16px; border: none; border-radius: 999px; background: rgba(255,255,255,.12); color: var(--acid); font: inherit; font-weight: 600; cursor: pointer; flex-shrink: 0; }
 @media (max-width: 600px) { .bw-undo { bottom: calc(76px + env(safe-area-inset-bottom)); } }
+
+
+/* ── Ressorts Apple (apple-design §4) ─────────────────────────────
+   Calculés à partir de l'équation d'un ressort, puis échantillonnés en
+   linear() :
+   --spring       : amorti critique (damping 1.0, réponse 0,35 s) — aucun
+                    rebond. Tiroirs, menus, panneaux.
+   --spring-flick : léger rebond (damping 0.8, réponse 0,38 s, +1,5 %) —
+                    réservé aux gestes qui portent de l'élan (carte lâchée).
+   Navigateurs sans linear() : courbes cubic-bezier proches. */
+:root { --spring: cubic-bezier(.22,1,.36,1); --spring-flick: cubic-bezier(.34,1.25,.64,1); --spring-dur: .5s; --spring-flick-dur: .6s; }
+@supports (transition-timing-function: linear(0, 1)) {
+  :root { --spring: linear(0, 0.0547, 0.1726, 0.309, 0.4408, 0.5577, 0.656, 0.7361, 0.7997, 0.8493, 0.8874, 0.9164, 0.9383, 0.9547, 0.9668, 0.9758, 0.9824, 0.9872, 0.9908, 0.9934, 0.9952, 0.9966, 0.9975, 0.9982, 1); --spring-flick: linear(0, 0.0458, 0.1531, 0.2875, 0.4267, 0.5569, 0.671, 0.7658, 0.8414, 0.8993, 0.9419, 0.9718, 0.9919, 1.0043, 1.0113, 1.0145, 1.0151, 1.0142, 1.0125, 1.0105, 1.0084, 1.0064, 1.0047, 1.0033, 1.0022, 1.0014, 1.0008, 1.0004, 1.0001, 0.9999, 1); }
+}
 
 /* ════════ FINITIONS MOBILE ════════════════════════════════════
    Zones de toucher ≥ 44 px sans changer le visuel (zone invisible
