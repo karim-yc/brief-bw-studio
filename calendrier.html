@@ -7,9 +7,9 @@
 <meta name="description" content="Calendrier de production du studio créatif — planification et délais des briefs en cours.">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Anton&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
-<link rel="stylesheet" href="style.css?v=17">
+<link rel="stylesheet" href="style.css?v=19">
 <style>
 /* ── Calendar layout ───────────────────────────────────── */
 .cal-wrap {
@@ -36,7 +36,7 @@
   gap: 8px;
 }
 .cal-title {
-  font-family: 'Anton', sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, Inter, system-ui, sans-serif;
   font-size: var(--text-lg);
   letter-spacing: var(--track-display);
   text-transform: uppercase;
@@ -65,7 +65,7 @@
   font-size: var(--text-sm); font-weight: 600;
   color: var(--text-secondary);
   cursor: pointer;
-  font-family: 'Inter', sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, Inter, system-ui, sans-serif;
   transition: var(--t-fast); transition-property: border-color, color, scale;
 }
 .cal-today-btn:hover { border-color: #000; color: #000; }
@@ -86,7 +86,7 @@
   font-size: var(--text-xs); font-weight: 600;
   color: var(--text-secondary);
   cursor: pointer;
-  font-family: 'Inter', sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, Inter, system-ui, sans-serif;
   transition: var(--t-fast); transition-property: background-color, box-shadow, color, scale;
   white-space: nowrap;
 }
@@ -284,9 +284,9 @@
   font-size: var(--text-xs); font-weight: 600;
   border: 1px solid;
 }
-.st-soumis    { background: var(--status-soumis-bg,#F4F2ED);  color: var(--status-soumis,#3D3A34);  border-color: var(--status-soumis-border,#DEDAD3); }
-.st-encours   { background: var(--status-encours-bg,#EDEAE3); color: var(--status-encours,#000);    border-color: var(--status-encours-border,#CCC8C0); }
-.st-simulation{ background: var(--status-simul-bg,#E8E6DF);   color: var(--status-simul,#5C5A54);   border-color: var(--status-simul-border,#C8C4BC); }
+.st-soumis    { background: var(--status-soumis-bg,#F5F5F7);  color: var(--status-soumis,#3A3A3C);  border-color: var(--status-soumis-border,#E3E3E8); }
+.st-encours   { background: var(--status-encours-bg,#EEEEF1); color: var(--status-encours,#000);    border-color: var(--status-encours-border,#D1D1D6); }
+.st-simulation{ background: var(--status-simul-bg,#EBEBEF);   color: var(--status-simul,#636366);   border-color: var(--status-simul-border,#C7C7CC); }
 .st-valide    { background: #ECFDF5; color: #059669; border-color: #A7F3D0; }
 .st-livre     { background: #F0FDF4; color: #15803D; border-color: #86EFAC; }
 

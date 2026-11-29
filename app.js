@@ -92,10 +92,20 @@ const FEEDBACK_MS = 4000;
   }
 
   /* ── Navigation wizard ───────────────────────────────────────── */
+  /* Rejoue une animation CSS d'entrée sur un élément (refonte Apple) */
+  function playIn(el, cls) {
+    if (!el) return;
+    el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
+    el.addEventListener('animationend', () => el.classList.remove(cls), { once: true });
+  }
+
   function goToStep(n) {
     if (n < 1 || n > 4) return;
+    const dir = n >= currentStep ? 'wz-enter-next' : 'wz-enter-prev';
     currentStep = n;
     renderWizard();
+    // Staging : la nouvelle étape entre dans le sens de la progression
+    playIn(document.getElementById('sections-root'), dir);
     // Scroll to top of main content
     const mainCol = document.getElementById('main-col');
     if (mainCol) mainCol.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -344,7 +354,7 @@ const FEEDBACK_MS = 4000;
     const hint = document.createElement('div');
     hint.id = 'bw-deadline-suggest';
     hint.style.cssText = 'font-size:0.6875rem;color:#4f46e5;margin-top:4px;display:flex;align-items:center;gap:6px';
-    hint.innerHTML = `<i class="ti ti-calendar-check" style="font-size:0.75rem"></i> Suggestion : <strong>${fmtD}</strong> (J+${days} ouvrés) <button type="button" style="background:#eef2ff;border:none;border-radius:4px;padding:2px 8px;font-size:0.6875rem;font-weight:600;color:#4f46e5;cursor:pointer;font-family:Inter,sans-serif">Appliquer</button>`;
+    hint.innerHTML = `<i class="ti ti-calendar-check" style="font-size:0.75rem"></i> Suggestion : <strong>${fmtD}</strong> (J+${days} ouvrés) <button type="button" style="background:#eef2ff;border:none;border-radius:4px;padding:2px 8px;font-size:0.6875rem;font-weight:600;color:#4f46e5;cursor:pointer;font-family:-apple-system, BlinkMacSystemFont, Inter, system-ui, sans-serif">Appliquer</button>`;
     hint.querySelector('button').addEventListener('click', () => {
       input.value = isoDate;
       State.data.dateLancement = isoDate;
@@ -502,6 +512,9 @@ const FEEDBACK_MS = 4000;
       }
       scheduleSave();
       renderAll();
+      // Follow-through : les sous-options (genre, phase…) apparaissent en cascade
+      const card = document.querySelector('[data-type-select]')?.closest('.wz-card, .card');
+      card?.querySelectorAll('.pill-group').forEach(g => playIn(g, 'stagger-in'));
       return;
     }
 
