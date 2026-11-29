@@ -132,6 +132,7 @@ const FEEDBACK_MS = 4000;
         wrap.addEventListener('animationend', () => wrap.classList.remove('field-error-shake'), { once: true });
       }
     });
+    missing.forEach(id => touchField(id));
     showToast('Complétez les champs en rouge avant de continuer', 'error');
     return false;
   }
@@ -149,6 +150,7 @@ const FEEDBACK_MS = 4000;
           wrap.addEventListener('animationend', () => wrap.classList.remove('field-error-shake'), { once: true });
         }
       });
+      missing.forEach(id => touchedFields.add(id));
       showToast('Certains champs sont incomplets — vous pouvez continuer ou les compléter plus tard', 'warning');
     }
     goToStep(currentStep + 1);
@@ -165,8 +167,59 @@ const FEEDBACK_MS = 4000;
   /* ════════════════════════════════════════════════════════════
      ÉVÉNEMENTS — délégation sur sections-root
      ════════════════════════════════════════════════════════════ */
+  /* ── Validation en direct (champ par champ) ──────────────────────
+     Un champ obligatoire n'est signalé qu'après qu'on l'a quitté vide
+     (ou après « Suivant ») ; le message disparaît dès qu'il est rempli. */
+  const touchedFields = new Set();
+  let _fieldDefs = null;
+  function findFieldDef(id) {
+    if (!_fieldDefs) {
+      _fieldDefs = {};
+      const walk = o => {
+        if (Array.isArray(o)) o.forEach(walk);
+        else if (o && typeof o === 'object') {
+          if (typeof o.id === 'string' && o.gravity) _fieldDefs[o.id] = o;
+          Object.values(o).forEach(v => { if (v && typeof v === 'object') walk(v); });
+        }
+      };
+      try { walk(CONFIG); } catch (_) {}
+    }
+    return _fieldDefs[id] || null;
+  }
+  function refreshValidity(id) {
+    const wrap = document.querySelector(`[data-field-wrap="${id}"]`);
+    const def = findFieldDef(id) || (id === 'marque' || id === 'typeDemande' ? { id, type: 'pills', gravity: 'blocking' } : null);
+    if (!wrap || !def || def.gravity !== 'blocking') return;
+    const ok = State.isFieldFilled(def);
+    wrap.classList.toggle('is-invalid', !ok);
+    let msg = wrap.querySelector(':scope > .field-msg');
+    if (ok) { if (msg) msg.remove(); return; }
+    if (!msg) { msg = document.createElement('p'); msg.className = 'field-msg'; msg.setAttribute('role', 'alert'); wrap.appendChild(msg); }
+    msg.textContent = def.minLength ? `Encore un peu : ${def.minLength} caractères minimum.`
+      : def.type === 'pills' ? 'Choisissez une option.'
+      : 'Ce champ est indispensable au studio.';
+  }
+  function touchField(id) { touchedFields.add(id); refreshValidity(id); }
+  function bindLiveValidation(root) {
+    if (!root || root._bwLiveValid) return;
+    root._bwLiveValid = true;
+    root.addEventListener('focusout', e => {
+      const wrap = e.target.closest && e.target.closest('[data-field-wrap]');
+      if (wrap && wrap.querySelector('.req')) setTimeout(() => touchField(wrap.dataset.fieldWrap), 0);
+    });
+    const recheck = e => {
+      const wrap = e.target.closest && e.target.closest('[data-field-wrap]');
+      if (wrap && touchedFields.has(wrap.dataset.fieldWrap)) setTimeout(() => refreshValidity(wrap.dataset.fieldWrap), 0);
+    };
+    root.addEventListener('input', recheck);
+    root.addEventListener('change', recheck);
+  }
+
   function bindFieldEvents() {
     const root = document.getElementById('sections-root');
+    bindLiveValidation(root);
+    // Après chaque re-rendu, on remet les messages des champs déjà touchés
+    touchedFields.forEach(id => refreshValidity(id));
 
     // Inputs texte / textarea / date / select — saisie live
     root.querySelectorAll('input[data-field], textarea[data-field], select[data-field]').forEach(el => {
@@ -836,6 +889,23 @@ const FEEDBACK_MS = 4000;
       _submitBypass = true;
       submitBrief();
     });
+  }
+
+  /* Toast « Annuler » : l'action est faite tout de suite, on peut revenir
+     en arrière pendant 5 s (au lieu d'une fenêtre de confirmation). */
+  function showUndo(msg, restore) {
+    let t = document.getElementById('bw-undo');
+    if (!t) {
+      t = document.createElement('div');
+      t.id = 'bw-undo'; t.className = 'bw-undo'; t.setAttribute('role', 'status');
+      t.innerHTML = '<span class="bw-undo-msg"></span><button type="button" class="bw-undo-btn">Annuler</button>';
+      document.body.appendChild(t);
+    }
+    clearTimeout(t._timer);
+    t.querySelector('.bw-undo-msg').textContent = msg;
+    t.querySelector('.bw-undo-btn').onclick = () => { clearTimeout(t._timer); t.classList.remove('show'); restore(); };
+    t.classList.add('show');
+    t._timer = setTimeout(() => t.classList.remove('show'), 5000);
   }
 
   /* Messages de retour (apple-design §16) : succès et infos s'effacent après
@@ -1588,11 +1658,17 @@ const FEEDBACK_MS = 4000;
     document.getElementById('dr-clear-all').addEventListener('click', () => {
       const localCount = State.getHistory().length;
       if (!localCount) return;
-      if (confirm(`Vider l'historique local (${localCount} brief${localCount > 1 ? 's' : ''}) ? Les briefs dans le dashboard restent accessibles.`)) {
-        State.clearHistory();
-        renderHistoryList();
-        document.getElementById('hist-count').textContent = '0';
-      }
+      // Annuler plutôt que confirmer (apple-design « Agency ») : on garde une copie
+      const backup = { h: localStorage.getItem('bw_brief_v2_history'), s: localStorage.getItem('bw_brief_statuts') };
+      State.clearHistory();
+      renderHistoryList();
+      (document.getElementById('hist-count') || {}).textContent = '0';
+      showUndo(`Historique vidé (${localCount} brief${localCount > 1 ? 's' : ''})`, () => {
+        if (backup.h !== null) localStorage.setItem('bw_brief_v2_history', backup.h);
+        if (backup.s !== null) localStorage.setItem('bw_brief_statuts', backup.s);
+        loadMergedHistory().then(m => renderHistoryList(m));
+        (document.getElementById('hist-count') || {}).textContent = State.getHistory().length;
+      });
     });
 
     // Fermeture au clavier — Échap ferme la couche la plus haute
@@ -1615,7 +1691,7 @@ const FEEDBACK_MS = 4000;
       if (document.getElementById('drawer').classList.contains('open')) {
         renderHistoryList(merged);
         // Mettre à jour le compteur avec le total fusionné
-        document.getElementById('hist-count').textContent = merged.length || State.getHistory().length;
+        (document.getElementById('hist-count') || {}).textContent = merged.length || State.getHistory().length;
       }
     });
   }
@@ -1696,12 +1772,15 @@ const FEEDBACK_MS = 4000;
       el.addEventListener('click', e => {
         e.stopPropagation();
         const id = el.dataset.delBrief;
-        if (confirm(`Supprimer le brief ${id} de l'historique local ?
-Il restera accessible dans le dashboard.`)) {
-          State.deleteFromHistory(id);
+        const backup = localStorage.getItem('bw_brief_v2_history');
+        State.deleteFromHistory(id);
+        loadMergedHistory().then(m => renderHistoryList(m));
+        (document.getElementById('hist-count') || {}).textContent = State.getHistory().length;
+        showUndo(`Brief ${id} retiré de l’historique`, () => {
+          if (backup !== null) localStorage.setItem('bw_brief_v2_history', backup);
           loadMergedHistory().then(m => renderHistoryList(m));
-          document.getElementById('hist-count').textContent = State.getHistory().length;
-        }
+          (document.getElementById('hist-count') || {}).textContent = State.getHistory().length;
+        });
       });
     });
 

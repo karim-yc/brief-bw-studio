@@ -2548,6 +2548,23 @@ html{ -webkit-tap-highlight-color: transparent; }@media (hover:hover){{ -webkit-
 }
 
 
+/* ── Confort d'usage : validation en direct + toast « Annuler » ── */
+/* Plus de rouge global sur tous les champs vides : seul le champ quitté vide est signalé */
+#app-main .field.is-blocking :is(input, select, textarea):not(.ai-bar-input) { border-color: transparent; }
+#app-main .field.is-blocking .rte-wrap { border-color: var(--border); }
+#app-main .field.is-invalid :is(input, select, textarea):not(.ai-bar-input) { border-color: #C4271D !important; background-color: #FFF6F5; }
+#app-main .field.is-invalid .rte-wrap { border-color: #C4271D; }
+#app-main .field.is-invalid .pill-group .pill:not(.active) { border-color: rgba(196,39,29,.45); }
+.field-msg { margin: 8px 0 0; font-size: var(--text-md); color: #C4271D; animation: riseIn .3s cubic-bezier(.22,1,.36,1) both; }
+.bw-undo { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translate(-50%, 16px); z-index: 9600;
+  display: flex; align-items: center; gap: 14px; padding: 6px 6px 6px 20px; min-height: 48px; border-radius: 999px;
+  background: #0D0E11; color: #fff; font-size: var(--text-md); box-shadow: 0 16px 48px rgba(0,0,0,.25);
+  opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .35s cubic-bezier(.22,1,.36,1); max-width: calc(100vw - 32px); }
+.bw-undo.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.bw-undo-msg { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bw-undo-btn { min-height: 36px; padding: 0 16px; border: none; border-radius: 999px; background: rgba(255,255,255,.12); color: var(--acid); font: inherit; font-weight: 600; cursor: pointer; flex-shrink: 0; }
+@media (max-width: 600px) { .bw-undo { bottom: calc(76px + env(safe-area-inset-bottom)); } }
+
 /* ════════ FINITIONS MOBILE ════════════════════════════════════
    Zones de toucher ≥ 44 px sans changer le visuel (zone invisible
    autour de l'élément), toasts au-dessus de la barre du bas, barre du
