@@ -1514,6 +1514,32 @@ const FEEDBACK_MS = 4000;
   async function loadMergedHistory() {
     const local = State.getHistory().map(b => ({ ...b, _source: 'local' }));
     let sheet = [], sheetStatus = 'network';
+    let sbBriefs = [];
+
+    // 0. Supabase — source principale
+    if (typeof sbClient !== 'undefined' && sbClient) {
+      try {
+        const { data: sbRows, error } = await sbClient
+          .from('briefs')
+          .select('data, statut, submitted_at, brief_id')
+          .order('submitted_at', { ascending: false })
+          .limit(100);
+        if (!error && sbRows && sbRows.length > 0) {
+          sbBriefs = sbRows
+            .filter(r => r.data?.briefId || r.brief_id)
+            .map(r => ({
+              ...(r.data || {}),
+              briefId: r.data?.briefId || r.brief_id,
+              submittedAt: r.submitted_at,
+              statut: r.statut || r.data?.statut || 'soumis',
+              _source: 'sheet',
+              _fromSupabase: true,
+            }));
+          sheetStatus = 'ok';
+          console.log('[BW Hist] Supabase OK —', sbBriefs.length, 'briefs');
+        }
+      } catch(e) { console.warn('[BW Hist] Supabase erreur:', e.message); }
+    }
 
     const cb = `?nocache=${Date.now()}`;
 
@@ -1606,11 +1632,13 @@ const FEEDBACK_MS = 4000;
     _lastSheetStatus = sheetStatus;
     console.log('[BW Hist] Statut final:', sheetStatus, '| Sheet:', sheet.length, '| Local:', local.length);
 
-    // Merge : local prioritaire (plus de données), Sheet complète les manquants
+    // Merge : local prioritaire, Supabase ensuite, Sheet en fallback
     const localIds = new Set(local.map(b => b.briefId));
+    const sbIds = new Set(sbBriefs.map(b => b.briefId));
     const merged = [
       ...local,
-      ...sheet.filter(b => !localIds.has(b.briefId))
+      ...sbBriefs.filter(b => !localIds.has(b.briefId)),
+      ...sheet.filter(b => !localIds.has(b.briefId) && !sbIds.has(b.briefId)),
     ];
     // Trier par date décroissante
     merged.sort((a, b) => new Date(b.submittedAt || 0) - new Date(a.submittedAt || 0));
